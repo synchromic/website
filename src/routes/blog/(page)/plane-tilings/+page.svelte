@@ -2,6 +2,7 @@
 	import type { Metadata } from "$lib/blogIndex";
 	import BlogFigure from "$lib/components/BlogFigure.svelte";
 	import TilingEditor from "$lib/plane-tilings/TilingEditor.svelte";
+	import SvgResults from "$lib/assets/blog/plane-tilings/simulation-results.svelte"
 
 	export const metadata: Metadata = {
 		title: "Plane tilings (literally!)",
@@ -48,3 +49,9 @@
 </p>
 
 <TilingEditor />
+
+<p>
+	On each step, the simulator generates a uniformly random tiling with exactly 312 filled {rhombs()}, same as the airplane's tiling, and computes its largest contiguous area of empty {rhombs()}. I optimized the simulator to compute around 94,600 tilings per second, and ran it for a billion iterations. Here is the result:
+</p>
+
+<SvgResults />
