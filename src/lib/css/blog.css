@@ -26,13 +26,13 @@ svg {
 	height: auto;
 }
 
-img.landscape {
+.landscape {
 	width: 100%;
 	max-width: 800px;
 	height: auto;
 }
 
-img.landscape-small {
+.landscape-small {
 	width: 100%;
 	max-width: 400px;
 	height: auto;
