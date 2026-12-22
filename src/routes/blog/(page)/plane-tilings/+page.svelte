@@ -20,7 +20,7 @@
 </script>
 
 <p>
-	Earlier this summer, I flew on a red-eye from Seattle to New York for an apartment hunting trip.
+	Earlier in the year, I flew on a red-eye from Seattle to New York for an apartment hunting trip.
 	As someone chronically unable to sleep on airplane flights, I spent a lot of time staring up at
 	this pattern on the ceiling of this Airbus A320neo:
 </p>
@@ -38,6 +38,9 @@
 		it is periodic, repeating every 44 rows (corresponding to the actual tiles in the ceiling)
 	</li>
 	<li>it is rotationally symmetric about the center of each period</li>
+	<li>
+		there are no "snowflakes": areas of six filled {rhombs()} that all share a common vertex
+	</li>
 	<li>
 		the connected areas of empty {rhombs()} are small (at most size 4, ignoring the period boundary).
 	</li>
@@ -61,3 +64,10 @@
 <div style="align-self: center; max-width: 90vw; overflow-x: auto">
 	<SvgResults />
 </div>
+
+<p>
+	The observation that we're here for is that only 4,108 simulations, or 0.00041%, had a maximum
+	empty area size of four (and none had three or less). This is <i>pretty strong</i> evidence that this
+	tiling was not totally randomly generated. I can't prove it, but I would not be surprised if they were
+	specifically aiming for a tiling with this property, or something like it.
+</p>
