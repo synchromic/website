@@ -12,12 +12,8 @@
 	let props: SimulatorProps = $props();
 
 	let message: SimulationMessage | null = $state(null);
-	let sortedResults: [number, number][] | null = $derived.by(() => {
-		if (message?.kind !== "result") return null;
-		let { sizes } = message;
-		return [...sizes.entries()].sort(([a, _a], [b, _b]) => a - b);
-	});
 	let countInput: number = $state(100000);
+	let resultSelect: "snowflakes" | "sizes" = $state("sizes");
 
 	const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 	worker.addEventListener("message", (event) => {
@@ -47,6 +43,20 @@
 			kind: "cancel",
 		});
 	}
+
+	function sortMap<T>(map: Map<number, T>): [number, T][] {
+		return [...map.entries()].sort(([a, _a], [b, _b]) => a - b);
+	}
+
+	let sortedSnowflakes = $derived.by(() => {
+		if (message?.kind !== "result") return null;
+		return sortMap(message.snowflakes);
+	});
+
+	let sortedSizes = $derived.by(() => {
+		if (message?.kind !== "result") return null;
+		return sortMap(message.sizes);
+	});
 </script>
 
 <h3>Simulator</h3>
@@ -86,16 +96,23 @@
 			>Load</button
 		>
 	</p>
+	<p>
+		<label for="resultSelect">Show:</label>
+		<select bind:value={resultSelect}>
+			<option value="snowflakes">Snowflake counts</option>
+			<option value="sizes">Empty component sizes</option>
+		</select>
+	</p>
 	<div class="fixed-table">
 		<table>
 			<thead>
 				<tr>
-					<th>Component size</th>
+					<th> {resultSelect === "sizes" ? "Component size" : "Snowflakes"}</th>
 					<th>Count</th>
 				</tr>
 			</thead>
 			<tbody>
-				{#each sortedResults as [size, count]}
+				{#each resultSelect === "sizes" ? sortedSizes : sortedSnowflakes as [size, count]}
 					<tr>
 						<td>{size}</td>
 						<td>{count}</td>

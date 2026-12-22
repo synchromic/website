@@ -1,4 +1,4 @@
-import { FastGrid, makeLECCalculator } from "./calculator";
+import { FastGrid, makeLECCalculator, makeSnowflakeCalculator } from "./calculator";
 import { makeRandomizer, seedgen, type RandomizerSettings } from "./randomizer";
 
 interface SimulationTracker {
@@ -17,8 +17,6 @@ export interface SimulationMessageResult {
 	combined: Map<number, Map<number, number>>; // snowflakes then sizes
 	smallest: [number, string];
 	largest: [number, string];
-	smallest0: [number, string];
-	largest0: [number, string];
 }
 
 async function runSimulation(
@@ -34,7 +32,8 @@ async function runSimulation(
 		},
 		settings.randomizer,
 	);
-	const calculator = makeLECCalculator(settings.rows, settings.columns, settings.symmetric);
+	const snowCalc = makeSnowflakeCalculator(settings.rows, settings.columns);
+	const sizeCalc = makeLECCalculator(settings.rows, settings.columns, settings.symmetric);
 	const result: SimulationMessageResult = {
 		kind: "result",
 		total: 0,
@@ -43,8 +42,6 @@ async function runSimulation(
 		combined: new Map(),
 		smallest: [settings.rows * settings.columns, ""],
 		largest: [0, ""],
-		smallest0: [settings.rows * settings.columns, ""],
-		largest0: [0, ""],
 	};
 	tracker.completed = 0;
 	// in order for the progress bar interval to work, we need to yield to the scheduler sometimes
@@ -57,7 +54,9 @@ async function runSimulation(
 			while (true) {
 				let seed = seedgen();
 				randomizer(grid, seed);
-				const size = calculator(grid);
+				const snowflakes = snowCalc(grid);
+				result.snowflakes.set(snowflakes, (result.snowflakes.get(snowflakes) ?? 0) + 1);
+				const size = sizeCalc(grid);
 				result.sizes.set(size, (result.sizes.get(size) ?? 0) + 1);
 				if (size < result.smallest[0]) {
 					result.smallest[0] = size;
@@ -107,7 +106,6 @@ interface SimulationMessageProgress {
 	total: number;
 	speed?: number;
 }
-
 
 export type SimulationMessage =
 	| SimulationMessageSettings
