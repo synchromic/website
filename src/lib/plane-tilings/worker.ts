@@ -9,6 +9,18 @@ interface SimulationTracker {
 	startTime: number | null;
 }
 
+export interface SimulationMessageResult {
+	kind: "result";
+	total: number;
+	sizes: Map<number, number>;
+	snowflakes: Map<number, number>;
+	combined: Map<number, Map<number, number>>; // snowflakes then sizes
+	smallest: [number, string];
+	largest: [number, string];
+	smallest0: [number, string];
+	largest0: [number, string];
+}
+
 async function runSimulation(
 	settings: SimulationMessageSettings,
 	tracker: SimulationTracker,
@@ -23,11 +35,17 @@ async function runSimulation(
 		settings.randomizer,
 	);
 	const calculator = makeLECCalculator(settings.rows, settings.columns, settings.symmetric);
-	const results = new Map<number, number>();
-	let smallest = settings.rows * settings.columns;
-	let smallestCode = "";
-	let largest = 0;
-	let largestCode = "";
+	const result: SimulationMessageResult = {
+		kind: "result",
+		total: 0,
+		sizes: new Map(),
+		snowflakes: new Map(),
+		combined: new Map(),
+		smallest: [settings.rows * settings.columns, ""],
+		largest: [0, ""],
+		smallest0: [settings.rows * settings.columns, ""],
+		largest0: [0, ""],
+	};
 	tracker.completed = 0;
 	// in order for the progress bar interval to work, we need to yield to the scheduler sometimes
 	// MessageChannel is a better way to do this than setTimeout
@@ -40,27 +58,21 @@ async function runSimulation(
 				let seed = seedgen();
 				randomizer(grid, seed);
 				const size = calculator(grid);
-				results.set(size, (results.get(size) ?? 0) + 1);
-				if (size < smallest) {
-					smallest = size;
+				result.sizes.set(size, (result.sizes.get(size) ?? 0) + 1);
+				if (size < result.smallest[0]) {
+					result.smallest[0] = size;
 					randomizer(grid, seed);
-					smallestCode = grid.getCode();
+					result.smallest[1] = grid.getCode();
 				}
-				if (size > largest) {
-					largest = size;
+				if (size > result.largest[0]) {
+					result.largest[0] = size;
 					randomizer(grid, seed);
-					largestCode = grid.getCode();
+					result.largest[1] = grid.getCode();
 				}
 				tracker.completed++;
 				if (tracker.cancelled || tracker.completed >= settings.count) {
-					res({
-						total: tracker.completed,
-						counts: results,
-						smallest,
-						smallestCode,
-						largest,
-						largestCode,
-					});
+					result.total = tracker.completed;
+					res(result);
 					return;
 				} else if (new Date().getTime() - lastUpdate >= 50) {
 					lastUpdate = new Date().getTime();
@@ -96,15 +108,6 @@ interface SimulationMessageProgress {
 	speed?: number;
 }
 
-export interface SimulationMessageResult {
-	kind: "result";
-	total: number;
-	counts: Map<number, number>;
-	smallest: number;
-	smallestCode: string;
-	largest: number;
-	largestCode: string;
-}
 
 export type SimulationMessage =
 	| SimulationMessageSettings

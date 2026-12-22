@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from "$app/environment";
 	import { PlaneTiling, Tile } from "./tiling.svelte";
-	import { largestEmptyComponent } from "./calculator";
+	import { largestEmptyComponent, snowflakes } from "./calculator";
 	import TilingDisplay from "./TilingDisplay.svelte";
 	import TilingRandomizer from "./TilingRandomizer.svelte";
 	import TilingSimulator from "./TilingSimulator.svelte";
@@ -231,6 +231,7 @@
 		<h3>Stats</h3>
 		<p>Filled: {tileCounts.filled} ({Math.round((tileCounts.filled / tileCounts.total) * 100)}%)</p>
 		<p>Empty: {tileCounts.empty} ({Math.round((tileCounts.empty / tileCounts.total) * 100)}%)</p>
+		<p>Snowflakes: {snowflakes(tiling)}</p>
 		<p>Largest empty component: {largestEmptyComponent(tiling, false)}</p>
 
 		{#if browser && window.Worker}

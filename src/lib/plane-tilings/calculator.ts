@@ -51,6 +51,23 @@ export class FastGrid {
 	}
 }
 
+export function snowflakes(tiling: PlaneTiling): number {
+	let total = 0;
+	for (let r = 0; r < tiling.rows-3; r++) {
+		for (let c = (r*2)%4; c < tiling.columns-2; c+=4) {
+			if (tiling.grid.get(new Tile(r, c+1))
+				&& tiling.grid.get(new Tile(r+1, c))
+				&& tiling.grid.get(new Tile(r+1, c+2))
+				&& tiling.grid.get(new Tile(r+2, c))
+				&& tiling.grid.get(new Tile(r+2, c+1))
+				&& tiling.grid.get(new Tile(r+2, c+2))) {
+				total++;
+			}
+		}
+	}
+	return total;
+}
+
 export function largestEmptyComponent(tiling: PlaneTiling, canMangle: boolean): number {
 	let grid = canMangle ? tiling.grid : tiling.grid.copy();
 	let size = 0,

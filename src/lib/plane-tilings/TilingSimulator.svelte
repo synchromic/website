@@ -14,7 +14,8 @@
 	let message: SimulationMessage | null = $state(null);
 	let sortedResults: [number, number][] | null = $derived.by(() => {
 		if (message?.kind !== "result") return null;
-		return [...message.counts.entries()].sort(([a, _a], [b, _b]) => a - b);
+		let { sizes } = message;
+		return [...sizes.entries()].sort(([a, _a], [b, _b]) => a - b);
 	});
 	let countInput: number = $state(100000);
 
@@ -72,16 +73,16 @@
 {:else if message?.kind === "result"}
 	<p>Total: {message.total}</p>
 	<p>
-		<label for="smallestComponentInput">Smallest: {message.smallest}</label>
-		<input id="smallestComponentInput" type="text" bind:value={message.smallestCode} />
-		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).smallestCode)}
+		<label for="smallestComponentInput">Smallest: {message.smallest[0]}</label>
+		<input id="smallestComponentInput" type="text" bind:value={message.smallest[1]} />
+		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).smallest[1])}
 			>Load</button
 		>
 	</p>
 	<p>
-		<label for="largestComponentInput">Largest: {message.largest}</label>
-		<input id="largestComponentInput" type="text" bind:value={message.largestCode} />
-		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).largestCode)}
+		<label for="largestComponentInput">Largest: {message.largest[0]}</label>
+		<input id="largestComponentInput" type="text" bind:value={message.largest[1]} />
+		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).largest[1])}
 			>Load</button
 		>
 	</p>
