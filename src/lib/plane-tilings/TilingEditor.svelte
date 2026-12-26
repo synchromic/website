@@ -272,6 +272,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5em;
+		min-width: 0;
 
 		border: 1px solid var(--foreground-color-d);
 	}
