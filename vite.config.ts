@@ -1,4 +1,4 @@
-import adapter from "@sveltejs/adapter-cloudflare";
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import path from "path";
@@ -16,8 +16,8 @@ const origin = "https://synchromic.ca";
 export default defineConfig({
 	resolve: {
 		alias: {
-			$lib: path.join(__dirname, "./src/lib"),
-			$routes: path.join(__dirname, "./src/routes"),
+			$lib: path.join(import.meta.dirname, "./src/lib"),
+			$routes: path.join(import.meta.dirname, "./src/routes"),
 		},
 	},
 	plugins: [
@@ -28,7 +28,7 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
 			},
 			adapter: adapter(),
-			prerender: {
+			paths: {
 				origin,
 			},
 		}),

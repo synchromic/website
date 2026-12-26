@@ -1,6 +1,6 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
-	import Footnote from "$lib/components/footnote/Footnote.svelte";
+	import type { Metadata } from "#lib/blogIndex.ts";
+	import Footnote from "#lib/components/footnote/Footnote.svelte";
 
 	export const metadata: Metadata = {
 		title: "Test post 1",
@@ -18,9 +18,9 @@
 <p>Goodbye, world!<Footnote name="bye">This is another footnote!</Footnote></p>
 
 <p>
-	<button onclick={() => (counter += 1)}>Increment</button><Footnote name="counter"
-		>Counter: {counter}</Footnote
-	>
+	<button onclick={() => (counter += 1)}>Increment</button><Footnote name="counter">
+		Counter: {counter}
+	</Footnote>
 </p>
 
 <!--

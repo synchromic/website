@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
+	import type { Metadata } from "#lib/blogIndex.ts";
 
 	export const metadata: Metadata = {
 		title: "Star Technology: UHV and Ancient Stargate",
@@ -12,8 +12,8 @@
 </script>
 
 <script lang="ts">
-	import BlogFigure from "$lib/components/BlogFigure.svelte";
-	import Footnote from "$lib/components/footnote/Footnote.svelte";
+	import BlogFigure from "#lib/components/BlogFigure.svelte";
+	import Footnote from "#lib/components/footnote/Footnote.svelte";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();
@@ -57,12 +57,12 @@
 
 <p>
 	While I was working on that, and was also getting distracted by writing the UV blog post, Mazerak
-	set up some basic Utopian Akreyrium<Footnote name="akreyrium"
-		>Learning how to spell this correctly took concerningly long.</Footnote
-	>. There are two ways to craft it: the horrible slow way, which takes almost two hours per bucket
-	(with 1 UHV machine), and the actually decent way which takes a handful of seconds. Unfortunately,
-	the decent way requires both UEV circuits <i>and</i> having some amount of akreyrium already, so the
-	slow way will have to do for now.
+	set up some basic Utopian Akreyrium<Footnote name="akreyrium">
+		Learning how to spell this correctly took concerningly long.
+	</Footnote>. There are two ways to craft it: the horrible slow way, which takes almost two hours
+	per bucket (with 1 UHV machine), and the actually decent way which takes a handful of seconds.
+	Unfortunately, the decent way requires both UEV circuits <i>and</i> having some amount of akreyrium
+	already, so the slow way will have to do for now.
 </p>
 
 <BlogFigure
@@ -76,9 +76,9 @@
 	Maz also set up nuclear reactors for echo shards, which are used for void ingots, an important
 	material for the Ancient Stargate. We had been completely neglecting nuclear reactors for this
 	whole run, so this was quite the project. It's too bad their power output is negligible at this
-	point<Footnote name="reactors"
-		>Though, honestly, their power output was negligible at <i>all</i> points.</Footnote
-	>.
+	point<Footnote name="reactors">
+		Though, honestly, their power output was negligible at <i>all</i> points.
+	</Footnote>.
 </p>
 
 <BlogFigure

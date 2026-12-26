@@ -10,7 +10,9 @@
 	// onNavigate is correct rather than afterNavigate or beforeNavigate.
 	// afterNavigate triggers after footnotes are mounted, causing all footnotes to be deleted.
 	// beforeNavigate happens too early, causing a DOM update to happen for a split second.
-	onNavigate(() => {
+	onNavigate(({ shallow, type }) => {
+		if (shallow && type === "goto") return;
+
 		context.reset();
 	});
 </script>

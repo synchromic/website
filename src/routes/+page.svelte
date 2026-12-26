@@ -1,11 +1,11 @@
 <script lang="ts">
-	import imgYoutube from "$lib/assets/icons/youtube.svg";
-	import imgGithub from "$lib/assets/icons/github.svg";
-	import imgOsu from "$lib/assets/icons/osu.svg";
-	import imgTwitch from "$lib/assets/icons/twitch.svg";
-	import QuickLink from "$lib/components/QuickLink.svelte";
-	import TitleBox from "$lib/components/TitleBox.svelte";
-	import { formatShortDate } from "$lib/dates.js";
+	import imgYoutube from "#lib/assets/icons/youtube.svg";
+	import imgGithub from "#lib/assets/icons/github.svg";
+	import imgOsu from "#lib/assets/icons/osu.svg";
+	import imgTwitch from "#lib/assets/icons/twitch.svg";
+	import QuickLink from "#lib/components/QuickLink.svelte";
+	import TitleBox from "#lib/components/TitleBox.svelte";
+	import { formatShortDate } from "#lib/dates.js";
 
 	let { data } = $props();
 </script>

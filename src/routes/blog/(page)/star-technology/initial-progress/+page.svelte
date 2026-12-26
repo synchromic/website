@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
+	import type { Metadata } from "#lib/blogIndex.ts";
 
 	export const metadata: Metadata = {
 		title: "Star Technology: Initial Progress (LV-IV)",
@@ -12,7 +12,7 @@
 </script>
 
 <script lang="ts">
-	import BlogFigure from "$lib/components/BlogFigure.svelte";
+	import BlogFigure from "#lib/components/BlogFigure.svelte";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();

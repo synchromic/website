@@ -1,5 +1,5 @@
 import type { PageLoad } from "./$types";
-import blogIndex from "$lib/blogIndex";
+import blogIndex from "#lib/blogIndex.ts";
 
 const NUM_RECENT_POSTS = 5;
 

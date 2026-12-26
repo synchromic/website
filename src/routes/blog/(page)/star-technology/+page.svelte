@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
+	import type { Metadata } from "#lib/blogIndex.ts";
 
 	export const metadata: Metadata = {
 		title: "Star Technology index",
@@ -11,8 +11,8 @@
 </script>
 
 <script lang="ts">
-	import blogIndex from "$lib/blogIndex";
-	import { getUrls } from "$lib/images";
+	import blogIndex from "#lib/blogIndex.ts";
+	import { getUrls } from "#lib/images.ts";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();
@@ -44,7 +44,7 @@
 		{#if index > 0}
 			<hr />
 		{/if}
-		{const shortTitle = post.meta.title.slice("Star Technology: ".length)}
+		{const shortTitle = $derived(post.meta.title.slice("Star Technology: ".length))}
 		<h2>
 			<a href={post.slug}>{shortTitle}</a>
 		</h2>

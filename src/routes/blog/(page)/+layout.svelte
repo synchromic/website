@@ -1,9 +1,9 @@
 <script lang="ts">
-	import FootnoteList from "$lib/components/footnote/FootnoteList.svelte";
-	import FootnoteWrapper from "$lib/components/footnote/FootnoteWrapper.svelte";
-	import "$lib/css/blog.css";
-	import { formatLongDate } from "$lib/dates";
-	import { getUrls } from "$lib/images";
+	import FootnoteList from "#lib/components/footnote/FootnoteList.svelte";
+	import FootnoteWrapper from "#lib/components/footnote/FootnoteWrapper.svelte";
+	import "#lib/css/blog.css";
+	import { formatLongDate } from "#lib/dates.ts";
+	import { getUrls } from "#lib/images.ts";
 	import type { LayoutProps } from "./$types";
 
 	let { data, children }: LayoutProps = $props();
