@@ -119,8 +119,10 @@
 	sources of lag on the server (interfaces on large output buses are surprisingly laggy!) it was
 	still unacceptably slow. For a while now we had been running the server on Maz's Amazon EC2
 	instance, but this was very expensive and had too little RAM. After some searching, I found <a
-		href="https://www.kinetichosting.com/">Kinetic Hosting</a
-	> (not sponsored!) to be a good option. Apart from some minor downtime, it's been a smooth experience
+		href="https://www.kinetichosting.com/"
+	>
+		Kinetic Hosting
+	</a> (not sponsored!) to be a good option. Apart from some minor downtime, it's been a smooth experience
 	for the past two weeks; our mid-UHV server is running at 36 milliseconds per tick on the 12GB plan.
 </p>
 
@@ -162,8 +164,9 @@
 	circuits. Our circuit infrastructure is horribly dated, with the lowest tier circuits still being
 	made by a build all the way back from HV. It's time for an overhaul. Welcome to Circuittown!<Footnote
 		name="circuittown"
-		>Okay, that's not its <i>real</i> name, but I'm trying to keep this blog family-friendly.</Footnote
 	>
+		Okay, that's not its <i>real</i> name, but I'm trying to keep this blog family-friendly.
+	</Footnote>
 </p>
 
 <BlogFigure

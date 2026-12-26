@@ -18,9 +18,9 @@
 <p>Goodbye, world!<Footnote name="bye">This is another footnote!</Footnote></p>
 
 <p>
-	<button onclick={() => (counter += 1)}>Increment</button><Footnote name="counter"
-		>Counter: {counter}</Footnote
-	>
+	<button onclick={() => (counter += 1)}>Increment</button><Footnote name="counter">
+		Counter: {counter}
+	</Footnote>
 </p>
 
 <!--

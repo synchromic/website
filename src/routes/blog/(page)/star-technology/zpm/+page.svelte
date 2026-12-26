@@ -106,9 +106,9 @@
 />
 
 <p>
-	Mazerak remade the nether star looping setup, since the old one with single block machines was <i
-		>really</i
-	> not cutting it.
+	Mazerak remade the nether star looping setup, since the old one with single block machines was <i>
+		really
+	</i> not cutting it.
 </p>
 
 <BlogFigure

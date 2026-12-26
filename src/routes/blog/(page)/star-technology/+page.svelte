@@ -44,7 +44,7 @@
 		{#if index > 0}
 			<hr />
 		{/if}
-		{const shortTitle = post.meta.title.slice("Star Technology: ".length)}
+		{const shortTitle = $derived(post.meta.title.slice("Star Technology: ".length))}
 		<h2>
 			<a href={post.slug}>{shortTitle}</a>
 		</h2>

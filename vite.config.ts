@@ -15,8 +15,8 @@ const origin = "https://synchromic.ca";
 export default defineConfig({
 	resolve: {
 		alias: {
-			$lib: path.join(__dirname, "./src/lib"),
-			$routes: path.join(__dirname, "./src/routes"),
+			$lib: path.join(import.meta.dirname, "./src/lib"),
+			$routes: path.join(import.meta.dirname, "./src/routes"),
 		},
 	},
 	plugins: [
