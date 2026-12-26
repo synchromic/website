@@ -2,7 +2,7 @@
 set -e
 git pull
 pnpm install
-cd pnpm 
+cd server && pnpm install 
 pnpm run build
 cp ./Caddyfile /etc/caddy/Caddyfile
 systemctl reload caddy
