@@ -44,19 +44,25 @@
 		});
 	}
 
-	function sortMap<T>(map: Map<number, T>): [number, T][] {
-		return [...map.entries()].sort(([a, _a], [b, _b]) => a - b);
+	// for a given statistic, return a sorted [value, [count, example]][] table
+	// example chosen uniformly among all examples with equal value
+	function getTable(kind: "snowflakes" | "sizes", message: SimulationMessageResult) {
+		const toValue = (ind: number) => (kind === "snowflakes" ? ind & 0xfffff : ind >> 20);
+		const result = new Map<number, [number, string]>();
+		for (const [ind, count] of message.counts.entries()) {
+			const example = message.examples.get(ind)!;
+			const value = toValue(ind);
+			const [oldCount, oldExample] = result.get(value) ?? [0, ""];
+			const newCount = oldCount + count;
+			// uniform stream sampling, weighted by count
+			const newExample = Math.random() < count / newCount ? example : oldExample;
+			result.set(value, [newCount, newExample]);
+		}
+		return result
+			.entries()
+			.toArray()
+			.sort((a, b) => a[0] - b[0]);
 	}
-
-	let sortedSnowflakes = $derived.by(() => {
-		if (message?.kind !== "result") return null;
-		return sortMap(message.snowflakes);
-	});
-
-	let sortedSizes = $derived.by(() => {
-		if (message?.kind !== "result") return null;
-		return sortMap(message.sizes);
-	});
 </script>
 
 <h3>Simulator</h3>
@@ -83,20 +89,6 @@
 {:else if message?.kind === "result"}
 	<p>Total: {message.total}</p>
 	<p>
-		<label for="smallestComponentInput">Smallest: {message.smallest[0]}</label>
-		<input id="smallestComponentInput" type="text" bind:value={message.smallest[1]} />
-		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).smallest[1])}>
-			Load
-		</button>
-	</p>
-	<p>
-		<label for="largestComponentInput">Largest: {message.largest[0]}</label>
-		<input id="largestComponentInput" type="text" bind:value={message.largest[1]} />
-		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).largest[1])}>
-			Load
-		</button>
-	</p>
-	<p>
 		<label for="resultSelect">Show:</label>
 		<select bind:value={resultSelect}>
 			<option value="snowflakes">Snowflake counts</option>
@@ -112,10 +104,14 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each resultSelect === "sizes" ? sortedSizes : sortedSnowflakes as [size, count]}
+				{#each getTable(resultSelect, message) as [value, [count, example]]}
 					<tr>
-						<td>{size}</td>
-						<td>{count}</td>
+						<td>{value}</td>
+						<td>
+							<button onclick={() => props.tiling.setCode(example)}>
+								{count}
+							</button>
+						</td>
 					</tr>
 				{/each}
 			</tbody>

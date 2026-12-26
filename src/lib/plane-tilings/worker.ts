@@ -12,11 +12,9 @@ interface SimulationTracker {
 export interface SimulationMessageResult {
 	kind: "result";
 	total: number;
-	sizes: Map<number, number>;
-	snowflakes: Map<number, number>;
-	combined: Map<number, Map<number, number>>; // snowflakes then sizes
-	smallest: [number, string];
-	largest: [number, string];
+	// maps are indexed by (size<<20)+snowflakes
+	counts: Map<number, number>;
+	examples: Map<number, string>;
 }
 
 async function runSimulation(
@@ -37,11 +35,8 @@ async function runSimulation(
 	const result: SimulationMessageResult = {
 		kind: "result",
 		total: 0,
-		sizes: new Map(),
-		snowflakes: new Map(),
-		combined: new Map(),
-		smallest: [settings.rows * settings.columns, ""],
-		largest: [0, ""],
+		counts: new Map(),
+		examples: new Map(),
 	};
 	tracker.completed = 0;
 	// in order for the progress bar interval to work, we need to yield to the scheduler sometimes
@@ -55,18 +50,16 @@ async function runSimulation(
 				let seed = seedgen();
 				randomizer(grid, seed);
 				const snowflakes = snowCalc(grid);
-				result.snowflakes.set(snowflakes, (result.snowflakes.get(snowflakes) ?? 0) + 1);
 				const size = sizeCalc(grid);
-				result.sizes.set(size, (result.sizes.get(size) ?? 0) + 1);
-				if (size < result.smallest[0]) {
-					result.smallest[0] = size;
+				const ind = (size << 20) + snowflakes;
+				const oldCount = result.counts.get(ind);
+				if (oldCount !== undefined) {
+					result.counts.set(ind, oldCount + 1);
+				} else {
+					result.counts.set(ind, 1);
+					// recompute grid using same seed since sizeCalc destroyed it
 					randomizer(grid, seed);
-					result.smallest[1] = grid.getCode();
-				}
-				if (size > result.largest[0]) {
-					result.largest[0] = size;
-					randomizer(grid, seed);
-					result.largest[1] = grid.getCode();
+					result.examples.set(ind, grid.getCode());
 				}
 				tracker.completed++;
 				if (tracker.cancelled || tracker.completed >= settings.count) {
