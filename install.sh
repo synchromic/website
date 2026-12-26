@@ -1,7 +1,8 @@
 #!/bin/bash
+set -e
 git pull
-npm install
-npm run build
+pnpm install
+pnpm run build
 cp ./Caddyfile /etc/caddy/Caddyfile
 systemctl reload caddy
 echo "Done, now restart the server"
