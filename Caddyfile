@@ -7,3 +7,7 @@ synchromic.ca {
     file_server
   }
 }
+
+www.synchromic.ca {
+  redir https://synchromic.ca{uri}
+}
