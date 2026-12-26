@@ -13,7 +13,7 @@
 
 <script lang="ts">
 	import BlogFigure from "#lib/components/BlogFigure.svelte";
-	import Footnote from "#lib/components/footnote/Footnote.svelte.ts";
+	import Footnote from "#lib/components/footnote/Footnote.svelte";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();

@@ -7,16 +7,12 @@ const slugRegex = /\/blog\/\(page\)\/(.+)/;
 export const load: LayoutLoad = async ({ route, url }) => {
 	const slugMatch = slugRegex.exec(route.id);
 	if (slugMatch === null) {
-		error(404, {
-			message: "Not found",
-		});
+		error(404, "Not found");
 	}
 	const slug = slugMatch[1];
 	const page = blogIndex.pageMapInclHidden.get(slug);
 	if (page === undefined) {
-		error(404, {
-			message: "Not found",
-		});
+		error(404, "Not found");
 	}
 	let parent: BlogPage | undefined = undefined;
 	if (page.meta.parent !== undefined) {
