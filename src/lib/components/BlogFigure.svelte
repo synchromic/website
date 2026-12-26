@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getUrls } from "$lib/images";
+	import { getUrls } from "#lib/images.ts";
 
 	let {
 		src,

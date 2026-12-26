@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
+	import type { Metadata } from "#lib/blogIndex.ts";
 
 	export const metadata: Metadata = {
 		title: "Star Technology: ZPM and Classic Stargate",
@@ -12,9 +12,9 @@
 </script>
 
 <script lang="ts">
-	import BlogFigure from "$lib/components/BlogFigure.svelte";
+	import BlogFigure from "#lib/components/BlogFigure.svelte";
 	import type { PageProps } from "./$types";
-	import imgColorBars from "$lib/assets/blog/star-technology/zpm/SMPTE_Color_Bars.svg";
+	import imgColorBars from "#lib/assets/blog/star-technology/zpm/SMPTE_Color_Bars.svg";
 
 	let { data }: PageProps = $props();
 </script>

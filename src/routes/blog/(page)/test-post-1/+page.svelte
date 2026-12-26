@@ -1,6 +1,6 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
-	import Footnote from "$lib/components/footnote/Footnote.svelte";
+	import type { Metadata } from "#lib/blogIndex.ts";
+	import Footnote from "#lib/components/footnote/Footnote.svelte.ts";
 
 	export const metadata: Metadata = {
 		title: "Test post 1",

@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import blogIndex, { type BlogPage } from "$lib/blogIndex";
+import blogIndex, { type BlogPage } from "#lib/blogIndex.ts";
 import type { LayoutLoad } from "./$types";
 
 const slugRegex = /\/blog\/\(page\)\/(.+)/;

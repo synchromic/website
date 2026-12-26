@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatShortDate } from "$lib/dates.js";
+	import { formatShortDate } from "#lib/dates.js";
 
 	let { data } = $props();
 </script>
