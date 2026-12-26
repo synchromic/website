@@ -85,16 +85,16 @@
 	<p>
 		<label for="smallestComponentInput">Smallest: {message.smallest[0]}</label>
 		<input id="smallestComponentInput" type="text" bind:value={message.smallest[1]} />
-		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).smallest[1])}
-			>Load</button
-		>
+		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).smallest[1])}>
+			Load
+		</button>
 	</p>
 	<p>
 		<label for="largestComponentInput">Largest: {message.largest[0]}</label>
 		<input id="largestComponentInput" type="text" bind:value={message.largest[1]} />
-		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).largest[1])}
-			>Load</button
-		>
+		<button onclick={() => props.tiling.setCode((message as SimulationMessageResult).largest[1])}>
+			Load
+		</button>
 	</p>
 	<p>
 		<label for="resultSelect">Show:</label>

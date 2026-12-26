@@ -1,8 +1,8 @@
 <script module lang="ts">
-	import type { Metadata } from "$lib/blogIndex";
-	import BlogFigure from "$lib/components/BlogFigure.svelte";
-	import TilingEditor from "$lib/plane-tilings/TilingEditor.svelte";
-	import SvgResults from "$lib/assets/blog/plane-tilings/simulation-results.svelte";
+	import type { Metadata } from "#lib/blogIndex.ts";
+	import BlogFigure from "#lib/components/BlogFigure.svelte";
+	import TilingEditor from "#lib/plane-tilings/TilingEditor.svelte";
+	import SvgResults from "#lib/assets/blog/plane-tilings/simulation-results.svelte";
 
 	export const metadata: Metadata = {
 		title: "Plane tilings (literally!)",
@@ -28,9 +28,11 @@
 <BlogFigure src="plane-tilings/ceiling" imgClass="portrait" alt="Cool ceiling tiles on my flight" />
 
 <p>
-	If you fill in the blank spots, this is a <a href="https://en.wikipedia.org/wiki/Rhombille_tiling"
-		>rhombille tiling</a
-	>. Some interesting things I noticed about this pattern in particular:
+	If you fill in the blank spots, this is a <a
+		href="https://en.wikipedia.org/wiki/Rhombille_tiling"
+	>
+		rhombille tiling
+	</a>. Some interesting things I noticed about this pattern in particular:
 </p>
 
 <ol>

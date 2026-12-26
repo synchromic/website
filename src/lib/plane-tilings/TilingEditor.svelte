@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { PlaneTiling, Tile } from "./tiling.svelte";
 	import { largestEmptyComponent, snowflakes } from "./calculator";
 	import TilingDisplay from "./TilingDisplay.svelte";
@@ -164,8 +164,10 @@
 					tiling.columns = columnsInput = 15;
 					tiling.rows = rowsInput = 44;
 					tiling.setCode(defaultCode);
-				}}>Default</button
+				}}
 			>
+				Default
+			</button>
 		</p>
 		<p>
 			<label for="columnsInput">Columns:</label>

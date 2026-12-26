@@ -1,5 +1,5 @@
 import type { FastGrid } from "./calculator.ts";
-import { PlaneTiling, Tile, TilingGrid } from "./tiling.svelte.ts";
+import { Tile, TilingGrid } from "./tiling.svelte.ts";
 
 type Randomizer = (grid: TilingGrid | FastGrid, seed?: [number, number, number, number]) => void;
 
