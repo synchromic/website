@@ -1,4 +1,4 @@
-import express from 'express';
+import express from "express";
 // @ts-expect-error
 import { handler } from "../../build/handler.js";
 
