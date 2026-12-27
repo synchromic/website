@@ -1,5 +1,5 @@
-import { FasterGrid, type FastGrid } from "./calculator.ts";
-import { Tile, TilingGrid } from "./tiling.svelte.ts";
+import { FastGrid, tileId } from "./fastgrid.ts";
+import { Tile, TilingGrid, type Grid } from "./tiling.svelte.ts";
 
 type Randomizer<T> = (grid: T, seed: [number, number, number, number]) => void;
 
@@ -103,7 +103,7 @@ function precompute<T>(
 export function makeSlowRandomizer(
 	config: RandomizerConfig,
 	settings: RandomizerSettings,
-): Randomizer<TilingGrid | FastGrid | FasterGrid> {
+): Randomizer<Grid> {
 	const { randomizedTiles, centerTile, symmetricMap } = precompute(config, settings, (t) => t);
 
 	if (settings.kind === "random") {
@@ -154,15 +154,18 @@ export function makeSlowRandomizer(
 export function makeFastRandomizer(
 	config: RandomizerConfig,
 	settings: RandomizerSettings,
-): Randomizer<FasterGrid> {
+): Randomizer<boolean[]> {
 	const { randomizedTiles, centerTile, symmetricMap } = precompute(config, settings, (t) =>
-		FasterGrid.tileId(t),
+		tileId(t),
 	);
 
 	// can't be assed to maintain this for anything but the fast path
 	if (settings.kind === "random" || !config.symmetric || centerTile === null) {
 		console.warn("Settings changed, using slower randomizer");
-		return makeSlowRandomizer(config, settings);
+		const slowRandomizer = makeSlowRandomizer(config, settings);
+		return (grid, seed) => {
+			slowRandomizer(new FastGrid(grid), seed);
+		};
 	}
 
 	const flatSymmetricMap = new Array(config.rows << 8).map((x) => symmetricMap.get(x) ?? -1);
@@ -171,12 +174,12 @@ export function makeFastRandomizer(
 	return (grid, seed) => {
 		let rand = sfc32(seed[0], seed[1], seed[2], seed[3]);
 		let leftToPick = initialLeftToPick;
-		grid.grid[centerTile] = centerTileValue;
+		grid[centerTile] = centerTileValue;
 		for (let i = randomizedTiles.length - 1; i >= 0; i--) {
 			const picked = rand() < leftToPick / (i + 1);
 			const tile = randomizedTiles[i];
-			grid.grid[tile] = picked;
-			grid.grid[flatSymmetricMap[tile]] = picked;
+			grid[tile] = picked;
+			grid[flatSymmetricMap[tile]] = picked;
 			if (picked) {
 				leftToPick--;
 				if (leftToPick <= 0) return;

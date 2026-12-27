@@ -51,7 +51,12 @@ export class Tile {
 	}
 }
 
-export class TilingGrid {
+export interface Grid {
+	get(tile: Tile): boolean;
+	set(tile: Tile, value: boolean): void;
+}
+
+export class TilingGrid implements Grid {
 	// if the user resizes, don't delete extra cells instantly
 	// wait until grid cell gets toggled first
 	shrinkRows: number | null = null;
@@ -192,6 +197,10 @@ export class PlaneTiling {
 		this.grid.set(tile, !this.grid.get(tile));
 	}
 
+	getCode() {
+		return getCode(this.rows, this.columns, this.grid);
+	}
+
 	// code is a base64-encoded binary string, each byte represents 8 tile states
 	// ordered top-to-bottom left-to-right, bits are little-endian within bytes
 	setCode(code: string) {
@@ -212,14 +221,6 @@ export class PlaneTiling {
 				curBit++;
 			}
 		}
-	}
-
-	getCode() {
-		return genericGetCode(this.rows, this.columns, (r, c) => {
-			const tile = this.tile(r, c, false);
-			if (tile === null) return null;
-			return this.grid.get(tile);
-		});
 	}
 
 	setAll(value: boolean) {
@@ -321,18 +322,15 @@ export function vertexOffsets(variant: TileVariant, size: number = 1): { x: numb
 	});
 }
 
-export function genericGetCode(
-	rows: number,
-	columns: number,
-	get: (r: number, c: number) => boolean | null,
-) {
+export function getCode(rows: number, columns: number, grid: Grid) {
 	let bytes = [];
 	let curByte = 0,
 		curBit = 0;
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < columns; c++) {
-			const value = get(r, c);
-			if (value === null) continue;
+			const tile = Tile.compute(rows, columns, r, c, false);
+			if (tile === null) continue;
+			const value = grid.get(tile);
 			if (value) {
 				curByte += 1 << curBit;
 			}

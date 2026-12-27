@@ -1,70 +1,4 @@
-import { genericGetCode, PlaneTiling, Tile } from "./tiling.svelte";
-
-export class FastGrid {
-	grid: boolean[][];
-
-	// i give up following columns,rows convention its a stupid mistake
-	constructor(rows: number, columns: number) {
-		this.grid = [];
-		for (let r = 0; r < rows; r++) {
-			this.grid.push([]);
-			for (let c = 0; c < columns; c++) {
-				this.grid[r].push(false);
-			}
-		}
-	}
-
-	get(tile: Tile) {
-		return this.grid[tile.r][tile.c];
-	}
-
-	set(tile: Tile, value: boolean) {
-		this.grid[tile.r][tile.c] = value;
-	}
-
-	getCode() {
-		const rows = this.grid.length,
-			columns = this.grid[0].length;
-		return genericGetCode(rows, columns, (r, c) => {
-			const tile = Tile.compute(rows, columns, r, c, false);
-			if (tile === null) return null;
-			return this.get(tile);
-		});
-	}
-}
-
-export class FasterGrid {
-	rows: number;
-	columns: number;
-	grid: boolean[];
-
-	static tileId(tile: Tile) {
-		return (tile.r << 8) + tile.c;
-	}
-
-	constructor(rows: number, columns: number) {
-		if (columns >= 1 << 8) throw new Error("FasterGrid requires a smaller column count");
-		this.rows = rows;
-		this.columns = columns;
-		this.grid = new Array((rows << 8) + columns).map((_) => false);
-	}
-
-	get(tile: Tile) {
-		return this.grid[FasterGrid.tileId(tile)];
-	}
-
-	set(tile: Tile, value: boolean) {
-		this.grid[FasterGrid.tileId(tile)] = value;
-	}
-
-	getCode() {
-		return genericGetCode(this.rows, this.columns, (r, c) => {
-			const tile = Tile.compute(this.rows, this.columns, r, c, false);
-			if (tile === null) return null;
-			return this.get(tile);
-		});
-	}
-}
+import { PlaneTiling, Tile } from "./tiling.svelte";
 
 export function snowflakes(tiling: PlaneTiling): number {
 	let total = 0;
@@ -88,7 +22,7 @@ export function snowflakes(tiling: PlaneTiling): number {
 export function makeSnowflakeCalculator(
 	rows: number,
 	columns: number,
-): (grid: FasterGrid) => number {
+): (grid: boolean[]) => number {
 	let offsets = [];
 	for (let r = 0; r < rows - 3; r++) {
 		for (let c = (r * 2) % 4; c < columns - 2; c += 4) {
@@ -108,12 +42,12 @@ export function makeSnowflakeCalculator(
 		let total = 0;
 		for (let i = 0; i < offsets.length; i += 6) {
 			if (
-				grid.grid[offsets[i]] &&
-				grid.grid[offsets[i + 1]] &&
-				grid.grid[offsets[i + 2]] &&
-				grid.grid[offsets[i + 3]] &&
-				grid.grid[offsets[i + 4]] &&
-				grid.grid[offsets[i + 5]]
+				grid[offsets[i]] &&
+				grid[offsets[i + 1]] &&
+				grid[offsets[i + 2]] &&
+				grid[offsets[i + 3]] &&
+				grid[offsets[i + 4]] &&
+				grid[offsets[i + 5]]
 			)
 				total++;
 		}
@@ -153,7 +87,7 @@ export function makeLECCalculator(
 	rows: number,
 	columns: number,
 	symmetric: boolean,
-): (grid: FasterGrid) => number {
+): (grid: boolean[]) => number {
 	const tempTiling = new PlaneTiling(columns, rows);
 	// precompute adjacent tiles
 	if (rows >= 256) throw new Error("Precomputer requires small row count");
@@ -175,18 +109,19 @@ export function makeLECCalculator(
 			maxSize = 0;
 		let dfsQueue: number[] = [];
 		for (let i = 0; i < searchedTiles.length; i++) {
-			if (grid.grid[searchedTiles[i]]) continue;
+			const curTile = searchedTiles[i];
+			if (grid[curTile]) continue;
 			size = 0;
-			grid.grid[searchedTiles[i]] = true;
-			dfsQueue.push(searchedTiles[i]);
+			grid[curTile] = true;
+			dfsQueue.push(curTile);
 			while (dfsQueue.length > 0) {
 				let tileId = dfsQueue.pop()!;
 				size++;
 				const adjTiles = adjTileMap.get(tileId)!;
 				for (let j = 0; j < adjTiles.length; j++) {
 					const adj = adjTiles[j];
-					if (grid.grid[adj]) continue;
-					grid.grid[adj] = true;
+					if (grid[adj]) continue;
+					grid[adj] = true;
 					dfsQueue.push(adj);
 				}
 			}

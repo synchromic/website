@@ -1,10 +1,7 @@
-import { FasterGrid, FastGrid, makeLECCalculator, makeSnowflakeCalculator } from "./calculator";
-import {
-	makeFastRandomizer,
-	makeSlowRandomizer,
-	seedgen,
-	type RandomizerSettings,
-} from "./randomizer";
+import { makeLECCalculator, makeSnowflakeCalculator } from "./calculator";
+import { FastGrid, rawGrid } from "./fastgrid";
+import { makeFastRandomizer, seedgen, type RandomizerSettings } from "./randomizer";
+import { getCode } from "./tiling.svelte";
 
 interface SimulationTracker {
 	completed: number;
@@ -26,7 +23,7 @@ async function runSimulation(
 	settings: SimulationMessageSettings,
 	tracker: SimulationTracker,
 ): Promise<Omit<SimulationMessageResult, "kind">> {
-	const grid = new FasterGrid(settings.rows, settings.columns);
+	const grid = rawGrid(settings.rows);
 	const randomizer = makeFastRandomizer(
 		{
 			columns: settings.columns,
@@ -64,7 +61,7 @@ async function runSimulation(
 					result.counts.set(ind, 1);
 					// recompute grid using same seed since sizeCalc destroyed it
 					randomizer(grid, seed);
-					result.examples.set(ind, grid.getCode());
+					result.examples.set(ind, getCode(settings.rows, settings.columns, new FastGrid(grid)));
 				}
 				tracker.completed++;
 				if (tracker.cancelled || tracker.completed >= settings.count) {
