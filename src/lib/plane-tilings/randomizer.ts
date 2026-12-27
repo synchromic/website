@@ -12,13 +12,13 @@ export interface RandomizerConfig {
 
 export type RandomizerSettings =
 	| {
-		kind: "fixed";
-		count: number;
-	}
+			kind: "fixed";
+			count: number;
+	  }
 	| {
-		kind: "random";
-		p: number;
-	};
+			kind: "random";
+			p: number;
+	  };
 
 // from https://stackoverflow.com/questions/521295/seeding-the-random-number-generator-in-javascript
 function sfc32(a: number, b: number, c: number, d: number) {
@@ -173,7 +173,10 @@ export function makeFastRandomizer(
 	const centerTileValue = settings.count % 2 === 1;
 	return (grid, seed) => {
 		// inline sfc32
-		let a = seed[0] | 0, b = seed[1] | 0, c = seed[2] | 0, d = seed[3] | 0;
+		let a = seed[0] | 0,
+			b = seed[1] | 0,
+			c = seed[2] | 0,
+			d = seed[3] | 0;
 		let leftToPick = initialLeftToPick;
 		grid[centerTile] = centerTileValue;
 		for (let i = randomizedTiles.length - 1; i >= 0; i--) {
@@ -183,7 +186,7 @@ export function makeFastRandomizer(
 			b = (c + (c << 3)) | 0;
 			c = (c << 21) | (c >>> 11);
 			c = (c + t) | 0;
-			const picked = ((t >>> 0) / 4294967296) < leftToPick / (i + 1);
+			const picked = (t >>> 0) / 4294967296 < leftToPick / (i + 1);
 			grid[randomizedTiles[i]] = picked;
 			grid[symmetricTiles[i]] = picked;
 			if (picked) leftToPick--;

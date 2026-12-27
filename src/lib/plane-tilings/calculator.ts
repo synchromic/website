@@ -93,7 +93,7 @@ export function makeLECCalculator(
 	if (rows >= 256) throw new Error("Precomputer requires small row count");
 	let tileId = (tile: Tile) => (tile.r << 8) + tile.c;
 	const searchedTiles: number[] = [];
-	const adjTileMap: number[] = [...new Array((rows << 8) * 5)].map(_ => -1);
+	const adjTileMap: number[] = [...new Array((rows << 8) * 5)].map((_) => -1);
 	const rowLimit = symmetric ? rows / 2 : rows;
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < columns; c++) {
@@ -110,7 +110,8 @@ export function makeLECCalculator(
 
 	return (grid) => {
 		let size = 0,
-			maxSize = 0, top = 0;
+			maxSize = 0,
+			top = 0;
 		for (let i = 0; i < searchedTiles.length; i++) {
 			const curTile = searchedTiles[i];
 			if (grid[curTile]) continue;
