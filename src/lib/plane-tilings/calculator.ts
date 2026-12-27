@@ -22,7 +22,7 @@ export function snowflakes(tiling: PlaneTiling): number {
 export function makeSnowflakeCalculator(
 	rows: number,
 	columns: number,
-): (grid: boolean[]) => number {
+): (grid: Uint8Array) => number {
 	let offsets = [];
 	for (let r = 0; r < rows - 3; r++) {
 		for (let c = (r * 2) % 4; c < columns - 2; c += 4) {
@@ -87,7 +87,7 @@ export function makeLECCalculator(
 	rows: number,
 	columns: number,
 	symmetric: boolean,
-): (grid: boolean[]) => number {
+): (grid: Uint8Array) => number {
 	const tempTiling = new PlaneTiling(columns, rows);
 	// precompute adjacent tiles
 	if (rows >= 256) throw new Error("Precomputer requires small row count");
@@ -112,7 +112,7 @@ export function makeLECCalculator(
 			const curTile = searchedTiles[i];
 			if (grid[curTile]) continue;
 			size = 0;
-			grid[curTile] = true;
+			grid[curTile] = 1;
 			dfsQueue.push(curTile);
 			while (dfsQueue.length > 0) {
 				let tileId = dfsQueue.pop()!;
@@ -121,7 +121,7 @@ export function makeLECCalculator(
 				for (let j = 0; j < adjTiles.length; j++) {
 					const adj = adjTiles[j];
 					if (grid[adj]) continue;
-					grid[adj] = true;
+					grid[adj] = 1;
 					dfsQueue.push(adj);
 				}
 			}
