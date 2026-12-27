@@ -14,7 +14,7 @@ export class FastGrid implements Grid {
   grid: boolean[];
 
   constructor(grid: Uint8Array) {
-    this.grid = grid.keys().map(x => x === 1).toArray();
+    this.grid = grid.values().map(x => x === 1).toArray();
   }
 
   get(tile: Tile) {

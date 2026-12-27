@@ -168,7 +168,7 @@ export function makeFastRandomizer(
 		};
 	}
 
-	const flatSymmetricMap = rawGrid(config.rows).map((_, i) => symmetricMap.get(i) ?? -1);
+	const flatSymmetricMap = [...new Array(config.rows << 8)].map((_, i) => symmetricMap.get(i) ?? -1);
 	const initialLeftToPick = Math.floor(settings.count / 2);
 	const centerTileValue = settings.count % 2;
 	return (grid, seed) => {
@@ -176,7 +176,7 @@ export function makeFastRandomizer(
 		let leftToPick = initialLeftToPick;
 		grid[centerTile] = centerTileValue;
 		for (let i = randomizedTiles.length - 1; i >= 0; i--) {
-			const picked = rand() < leftToPick / (i + 1) ? 1 : 0;
+			const picked = (rand() < leftToPick / (i + 1)) ? 1 : 0;
 			const tile = randomizedTiles[i];
 			grid[tile] = picked;
 			grid[flatSymmetricMap[tile]] = picked;
