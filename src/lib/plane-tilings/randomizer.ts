@@ -181,10 +181,7 @@ export function makeFastRandomizer(
 			const tile = randomizedTiles[i];
 			grid[tile] = picked;
 			grid[flatSymmetricMap[tile]] = picked;
-			if (picked) {
-				leftToPick--;
-				if (leftToPick <= 0) return;
-			}
+			if (picked) leftToPick--;
 		}
 	};
 }
