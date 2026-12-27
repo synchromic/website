@@ -1,4 +1,4 @@
-import type { FasterGrid, FastGrid } from "./calculator.ts";
+import { FasterGrid, type FastGrid } from "./calculator.ts";
 import { Tile, TilingGrid } from "./tiling.svelte.ts";
 
 type Randomizer<T> = (grid: T, seed: [number, number, number, number]) => void;
@@ -45,7 +45,7 @@ export function seedgen(): [number, number, number, number] {
 interface Precomputation<T> {
 	randomizedTiles: T[];
 	centerTile: T | null;
-	symmetricMap: Map<Number, T>;
+	symmetricMap: Map<number, T>;
 }
 
 function precompute<T>(
@@ -148,5 +148,71 @@ export function makeSlowRandomizer(
 				if (picked) leftToPick--;
 			}
 		};
+	}
+}
+
+export function makeFastRandomizer(
+	config: RandomizerConfig,
+	settings: RandomizerSettings,
+): Randomizer<FasterGrid> {
+	const { randomizedTiles, centerTile, symmetricMap } = precompute(config, settings, (t) =>
+		FasterGrid.tileId(t),
+	);
+
+	if (settings.kind === "random") {
+		if (!config.symmetric) {
+			return (grid, seed) => {
+				let rand = sfc32(...seed);
+				for (const tile of randomizedTiles) {
+					grid.grid[tile] = rand() < settings.p;
+				}
+			};
+		} else {
+			return (grid, seed) => {
+				let rand = sfc32(...seed);
+				for (const tile of randomizedTiles) {
+					const value = rand() < settings.p;
+					grid.grid[tile] = value;
+					const symmetric = symmetricMap.get(tile)!;
+					grid.grid[symmetric] = value;
+				}
+			};
+		}
+	} else {
+		if (!config.symmetric) {
+			const initialLeftToPick = settings.count;
+			return (grid, seed) => {
+				let rand = sfc32(...seed);
+				let leftToPick = initialLeftToPick;
+				for (let i = 0; i < randomizedTiles.length; i++) {
+					const remaining = randomizedTiles.length - i;
+					const picked = rand() < leftToPick / remaining;
+					const tile = randomizedTiles[i];
+					grid.grid[tile] = picked;
+					if (picked) leftToPick--;
+				}
+			};
+		} else {
+			if (centerTile === null && settings.count % 2 === 1) {
+				throw new Error("cannot have odd filled tiles in a symmetric grid without a center tile");
+			}
+			const initialLeftToPick = Math.floor(settings.count / 2);
+			return (grid, seed) => {
+				let rand = sfc32(...seed);
+				let leftToPick = initialLeftToPick;
+				if (centerTile !== null) {
+					grid.grid[centerTile] = settings.count % 2 === 1;
+				}
+				for (let i = 0; i < randomizedTiles.length; i++) {
+					const remaining = randomizedTiles.length - i;
+					const picked = rand() < leftToPick / remaining;
+					const tile = randomizedTiles[i];
+					grid.grid[tile] = picked;
+					const symmetric = symmetricMap.get(tile)!;
+					grid.grid[symmetric] = picked;
+					if (picked) leftToPick--;
+				}
+			};
+		}
 	}
 }
