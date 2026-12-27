@@ -215,28 +215,11 @@ export class PlaneTiling {
 	}
 
 	getCode() {
-		let bytes = [];
-		let curByte = 0,
-			curBit = 0;
-		for (let r = 0; r < this.rows; r++) {
-			for (let c = 0; c < this.columns; c++) {
-				const tile = this.tile(r, c, false);
-				if (tile === null) continue;
-				if (this.grid.get(tile)) {
-					curByte += 1 << curBit;
-				}
-				curBit++;
-				if (curBit >= 8) {
-					bytes.push(curByte);
-					curByte = curBit = 0;
-				}
-			}
-		}
-		if (curBit > 0) bytes.push(curByte);
-		// strip trailing zeros
-		const lastNonzero = bytes.findLastIndex((b) => b > 0);
-		bytes = bytes.slice(0, lastNonzero + 1);
-		return new Uint8Array(bytes).toBase64();
+		return genericGetCode(this.rows, this.columns, (r, c) => {
+			const tile = this.tile(r, c, false);
+			if (tile === null) return null;
+			return this.grid.get(tile);
+		});
 	}
 
 	setAll(value: boolean) {
@@ -336,4 +319,33 @@ export function vertexOffsets(variant: TileVariant, size: number = 1): { x: numb
 			y: y * size,
 		};
 	});
+}
+
+export function genericGetCode(
+	rows: number,
+	columns: number,
+	get: (r: number, c: number) => boolean | null,
+) {
+	let bytes = [];
+	let curByte = 0,
+		curBit = 0;
+	for (let r = 0; r < rows; r++) {
+		for (let c = 0; c < columns; c++) {
+			const value = get(r, c);
+			if (value === null) continue;
+			if (value) {
+				curByte += 1 << curBit;
+			}
+			curBit++;
+			if (curBit >= 8) {
+				bytes.push(curByte);
+				curByte = curBit = 0;
+			}
+		}
+	}
+	if (curBit > 0) bytes.push(curByte);
+	// strip trailing zeros
+	const lastNonzero = bytes.findLastIndex((b) => b > 0);
+	bytes = bytes.slice(0, lastNonzero + 1);
+	return new Uint8Array(bytes).toBase64();
 }

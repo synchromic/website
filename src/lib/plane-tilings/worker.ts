@@ -1,4 +1,4 @@
-import { FastGrid, makeLECCalculator, makeSnowflakeCalculator } from "./calculator";
+import { FasterGrid, FastGrid, makeLECCalculator, makeSnowflakeCalculator } from "./calculator";
 import { makeRandomizer, seedgen, type RandomizerSettings } from "./randomizer";
 
 interface SimulationTracker {
@@ -21,7 +21,7 @@ async function runSimulation(
 	settings: SimulationMessageSettings,
 	tracker: SimulationTracker,
 ): Promise<Omit<SimulationMessageResult, "kind">> {
-	const grid = new FastGrid(settings.rows, settings.columns);
+	const grid = new FasterGrid(settings.rows, settings.columns);
 	const randomizer = makeRandomizer(
 		{
 			columns: settings.columns,

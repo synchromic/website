@@ -1,7 +1,10 @@
-import type { FastGrid } from "./calculator.ts";
+import type { FasterGrid, FastGrid } from "./calculator.ts";
 import { Tile, TilingGrid } from "./tiling.svelte.ts";
 
-type Randomizer = (grid: TilingGrid | FastGrid, seed?: [number, number, number, number]) => void;
+type Randomizer = (
+	grid: TilingGrid | FastGrid | FasterGrid,
+	seed?: [number, number, number, number],
+) => void;
 
 // config is for tiling options, settings is for randomizer-specific options
 export interface RandomizerConfig {

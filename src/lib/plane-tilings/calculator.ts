@@ -1,4 +1,4 @@
-import { PlaneTiling, Tile } from "./tiling.svelte";
+import { genericGetCode, PlaneTiling, Tile } from "./tiling.svelte";
 
 export class FastGrid {
 	grid: boolean[][];
@@ -22,32 +22,47 @@ export class FastGrid {
 		this.grid[tile.r][tile.c] = value;
 	}
 
-	// screw DRY
 	getCode() {
-		let bytes = [];
-		let curByte = 0,
-			curBit = 0;
-		let rows = this.grid.length,
+		const rows = this.grid.length,
 			columns = this.grid[0].length;
-		for (let r = 0; r < rows; r++) {
-			for (let c = 0; c < columns; c++) {
-				const tile = Tile.compute(rows, columns, r, c, false);
-				if (tile === null) continue;
-				if (this.get(tile)) {
-					curByte += 1 << curBit;
-				}
-				curBit++;
-				if (curBit >= 8) {
-					bytes.push(curByte);
-					curByte = curBit = 0;
-				}
-			}
-		}
-		if (curBit > 0) bytes.push(curByte);
-		// strip trailing zeros
-		const lastNonzero = bytes.findLastIndex((b) => b > 0);
-		bytes = bytes.slice(0, lastNonzero + 1);
-		return new Uint8Array(bytes).toBase64();
+		return genericGetCode(rows, columns, (r, c) => {
+			const tile = Tile.compute(rows, columns, r, c, false);
+			if (tile === null) return null;
+			return this.get(tile);
+		});
+	}
+}
+
+export class FasterGrid {
+	rows: number;
+	columns: number;
+	grid: boolean[];
+
+	static tileId(tile: Tile) {
+		return (tile.r << 8) + tile.c;
+	}
+
+	constructor(rows: number, columns: number) {
+		if (columns >= 1 << 8) throw new Error("FasterGrid requires a smaller column count");
+		this.rows = rows;
+		this.columns = columns;
+		this.grid = new Array((rows << 8) + columns).map((_) => false);
+	}
+
+	get(tile: Tile) {
+		return this.grid[FasterGrid.tileId(tile)];
+	}
+
+	set(tile: Tile, value: boolean) {
+		this.grid[FasterGrid.tileId(tile)] = value;
+	}
+
+	getCode() {
+		return genericGetCode(this.rows, this.columns, (r, c) => {
+			const tile = Tile.compute(this.rows, this.columns, r, c, false);
+			if (tile === null) return null;
+			return this.get(tile);
+		});
 	}
 }
 
@@ -70,21 +85,37 @@ export function snowflakes(tiling: PlaneTiling): number {
 	return total;
 }
 
-export function makeSnowflakeCalculator(rows: number, columns: number): (grid: FastGrid) => number {
+export function makeSnowflakeCalculator(
+	rows: number,
+	columns: number,
+): (grid: FasterGrid) => number {
+	let offsets = [];
+	for (let r = 0; r < rows - 3; r++) {
+		for (let c = (r * 2) % 4; c < columns - 2; c += 4) {
+			let id = (r: number, c: number) => (r << 8) + c;
+			offsets.push(
+				id(r, c + 1),
+				id(r + 1, c),
+				id(r + 1, c + 2),
+				id(r + 2, c),
+				id(r + 2, c + 1),
+				id(r + 2, c + 2),
+			);
+		}
+	}
+
 	return (grid) => {
 		let total = 0;
-		for (let r = 0; r < rows - 3; r++) {
-			for (let c = (r * 2) % 4; c < columns - 2; c += 4) {
-				if (
-					grid.grid[r][c + 1] &&
-					grid.grid[r + 1][c] &&
-					grid.grid[r + 1][c + 2] &&
-					grid.grid[r + 2][c] &&
-					grid.grid[r + 2][c + 1] &&
-					grid.grid[r + 2][c + 2]
-				)
-					total++;
-			}
+		for (let i = 0; i < offsets.length; i += 6) {
+			if (
+				grid.grid[offsets[i]] &&
+				grid.grid[offsets[i + 1]] &&
+				grid.grid[offsets[i + 2]] &&
+				grid.grid[offsets[i + 3]] &&
+				grid.grid[offsets[i + 4]] &&
+				grid.grid[offsets[i + 5]]
+			)
+				total++;
 		}
 		return total;
 	};
@@ -122,39 +153,40 @@ export function makeLECCalculator(
 	rows: number,
 	columns: number,
 	symmetric: boolean,
-): (grid: FastGrid) => number {
+): (grid: FasterGrid) => number {
 	const tempTiling = new PlaneTiling(columns, rows);
 	// precompute adjacent tiles
 	if (rows >= 256) throw new Error("Precomputer requires small row count");
-	const searchedTiles: Tile[] = [];
-	const adjTileMap = new Map<number, Tile[]>();
+	let tileId = (tile: Tile) => (tile.r << 8) + tile.c;
+	const searchedTiles: number[] = [];
+	const adjTileMap = new Map<number, number[]>();
 	const rowLimit = symmetric ? rows / 2 : rows;
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < columns; c++) {
 			let tile = tempTiling.tile(r, c, false);
 			if (tile === null) continue;
-			if (r < rowLimit) searchedTiles.push(tile);
-			const tileId = (tile.r << 8) + tile.c;
-			adjTileMap.set(tileId, tempTiling.adjacentTiles(tile));
+			if (r < rowLimit) searchedTiles.push(tileId(tile));
+			adjTileMap.set(tileId(tile), tempTiling.adjacentTiles(tile).map(tileId));
 		}
 	}
 
 	return (grid) => {
 		let size = 0,
 			maxSize = 0;
-		let dfsQueue: Tile[] = [];
-		for (const start of searchedTiles) {
-			if (grid.get(start)) continue;
+		let dfsQueue: number[] = [];
+		for (let i = 0; i < searchedTiles.length; i++) {
+			if (grid.grid[searchedTiles[i]]) continue;
 			size = 0;
-			dfsQueue.push(start);
+			grid.grid[searchedTiles[i]] = true;
+			dfsQueue.push(searchedTiles[i]);
 			while (dfsQueue.length > 0) {
-				let tile = dfsQueue.pop()!;
-				if (grid.get(tile)) continue;
-				grid.set(tile, true);
+				let tileId = dfsQueue.pop()!;
 				size++;
-				const tileId = (tile.r << 8) + tile.c;
-				for (const adj of adjTileMap.get(tileId)!) {
-					if (grid.get(adj)) continue;
+				const adjTiles = adjTileMap.get(tileId)!;
+				for (let j = 0; j < adjTiles.length; j++) {
+					const adj = adjTiles[j];
+					if (grid.grid[adj]) continue;
+					grid.grid[adj] = true;
 					dfsQueue.push(adj);
 				}
 			}
