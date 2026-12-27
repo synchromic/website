@@ -1,10 +1,7 @@
 import type { FasterGrid, FastGrid } from "./calculator.ts";
 import { Tile, TilingGrid } from "./tiling.svelte.ts";
 
-type Randomizer = (
-	grid: TilingGrid | FastGrid | FasterGrid,
-	seed?: [number, number, number, number],
-) => void;
+type Randomizer<T> = (grid: T, seed: [number, number, number, number]) => void;
 
 // config is for tiling options, settings is for randomizer-specific options
 export interface RandomizerConfig {
@@ -45,18 +42,28 @@ export function seedgen(): [number, number, number, number] {
 	return [seedgen(), seedgen(), seedgen(), seedgen()];
 }
 
-export function makeRandomizer(config: RandomizerConfig, settings: RandomizerSettings): Randomizer {
+interface Precomputation<T> {
+	randomizedTiles: T[];
+	centerTile: T | null;
+	symmetricMap: Map<Number, T>;
+}
+
+function precompute<T>(
+	config: RandomizerConfig,
+	settings: RandomizerSettings,
+	mapper: (tile: Tile) => T,
+): Precomputation<T> {
 	if (config.rows >= 256) throw new Error("Precomputer requires small row count");
 
-	let randomizedTiles: Tile[] = [];
-	let centerTile: Tile | null = null;
-	const symmetricMap = new Map<number, Tile>();
+	let randomizedTiles: T[] = [];
+	let centerTile: T | null = null;
+	const symmetricMap = new Map<number, T>();
 	if (!config.symmetric) {
 		for (let r = 0; r < config.rows; r++) {
 			for (let c = 0; c < config.columns; c++) {
 				const tile = Tile.compute(config.rows, config.columns, r, c, false);
 				if (tile !== null) {
-					randomizedTiles.push(tile);
+					randomizedTiles.push(mapper(tile));
 				}
 			}
 		}
@@ -75,32 +82,41 @@ export function makeRandomizer(config: RandomizerConfig, settings: RandomizerSet
 				const symmetric = tile.symmetric(config.rows, config.columns);
 				// we don't want to randomize this tile if we need to fix it for parity
 				if (!(symmetric !== null && settings.kind === "fixed" && tile.equalTo(symmetric))) {
-					randomizedTiles.push(tile);
+					randomizedTiles.push(mapper(tile));
 				}
 				if (symmetric === null) continue;
 				const symmetricId = (symmetric.r << 8) + symmetric.c;
 				seenTiles.add(symmetricId);
 				if (tile.equalTo(symmetric)) {
 					if (centerTile !== null) throw new Error("multiple center tiles found");
-					centerTile = tile;
+					centerTile = mapper(tile);
 				} else {
-					symmetricMap.set(tileId, symmetric);
+					symmetricMap.set(tileId, mapper(symmetric));
 				}
 			}
 		}
 	}
 
+	return { randomizedTiles, centerTile, symmetricMap };
+}
+
+export function makeSlowRandomizer(
+	config: RandomizerConfig,
+	settings: RandomizerSettings,
+): Randomizer<TilingGrid | FastGrid | FasterGrid> {
+	const { randomizedTiles, centerTile, symmetricMap } = precompute(config, settings, (t) => t);
+
 	if (settings.kind === "random") {
 		if (!config.symmetric) {
 			return (grid, seed) => {
-				let rand = sfc32(...(seed ?? seedgen()));
+				let rand = sfc32(...seed);
 				for (const tile of randomizedTiles) {
 					grid.set(tile, rand() < settings.p);
 				}
 			};
 		} else {
 			return (grid, seed) => {
-				let rand = sfc32(...(seed ?? seedgen()));
+				let rand = sfc32(...seed);
 				for (const tile of randomizedTiles) {
 					const value = rand() < settings.p;
 					grid.set(tile, value);
@@ -114,7 +130,7 @@ export function makeRandomizer(config: RandomizerConfig, settings: RandomizerSet
 			throw new Error("cannot have odd filled tiles in a symmetric grid without a center tile");
 		}
 		return (grid, seed) => {
-			let rand = sfc32(...(seed ?? seedgen()));
+			let rand = sfc32(...seed);
 			let leftToPick = config.symmetric ? Math.floor(settings.count / 2) : settings.count;
 			if (config.symmetric && centerTile !== null) {
 				grid.set(centerTile, settings.count % 2 === 1);

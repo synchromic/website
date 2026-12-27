@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { PlaneTiling } from "./tiling.svelte";
-	import { makeRandomizer, type RandomizerSettings } from "./randomizer";
+	import { makeSlowRandomizer, seedgen, type RandomizerSettings } from "./randomizer";
 
 	let {
 		symmetric,
@@ -30,11 +30,11 @@
 
 	function randomize() {
 		try {
-			let randomize = makeRandomizer(
+			let randomize = makeSlowRandomizer(
 				{ columns: tiling.columns, rows: tiling.rows, symmetric },
 				getSettings(),
 			);
-			randomize(tiling.grid);
+			randomize(tiling.grid, seedgen());
 			error = "";
 		} catch (err) {
 			if (err instanceof Error) {
