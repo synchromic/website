@@ -154,7 +154,7 @@ export function makeSlowRandomizer(
 export function makeFastRandomizer(
 	config: RandomizerConfig,
 	settings: RandomizerSettings,
-): Randomizer<Uint8Array> {
+): Randomizer<boolean[]> {
 	const { randomizedTiles, centerTile, symmetricMap } = precompute(config, settings, (t) =>
 		tileId(t),
 	);
@@ -168,15 +168,16 @@ export function makeFastRandomizer(
 		};
 	}
 
-	const flatSymmetricMap = [...new Array(config.rows << 8)].map((_, i) => symmetricMap.get(i) ?? -1);
+	const flatSymmetricMap = rawGrid(config.rows).map((_, i) => symmetricMap.get(i) ?? -1);
+	console.log(flatSymmetricMap);
 	const initialLeftToPick = Math.floor(settings.count / 2);
-	const centerTileValue = settings.count % 2;
+	const centerTileValue = settings.count % 2 === 1;
 	return (grid, seed) => {
 		let rand = sfc32(seed[0], seed[1], seed[2], seed[3]);
 		let leftToPick = initialLeftToPick;
 		grid[centerTile] = centerTileValue;
 		for (let i = randomizedTiles.length - 1; i >= 0; i--) {
-			const picked = (rand() < leftToPick / (i + 1)) ? 1 : 0;
+			const picked = rand() < leftToPick / (i + 1);
 			const tile = randomizedTiles[i];
 			grid[tile] = picked;
 			grid[flatSymmetricMap[tile]] = picked;

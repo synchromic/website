@@ -5,7 +5,7 @@ export function tileId(tile: Tile) {
 }
 
 export function rawGrid(rows: number) {
-  return new Uint8Array(rows << 8);
+  return [...new Array(rows << 8)].map((_) => false);
 }
 
 // mainly a wrapper so that it can be used for generics
@@ -13,8 +13,8 @@ export function rawGrid(rows: number) {
 export class FastGrid implements Grid {
   grid: boolean[];
 
-  constructor(grid: Uint8Array) {
-    this.grid = grid.values().map(x => x === 1).toArray();
+  constructor(grid: boolean[]) {
+    this.grid = grid;
   }
 
   get(tile: Tile) {
