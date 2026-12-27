@@ -106,24 +106,24 @@ export function makeLECCalculator(
 			}
 		}
 	}
+	const stack: number[] = [...new Array(rows * columns)];
 
 	return (grid) => {
 		let size = 0,
-			maxSize = 0;
-		let dfsQueue: number[] = [];
+			maxSize = 0, top = 0;
 		for (let i = 0; i < searchedTiles.length; i++) {
 			const curTile = searchedTiles[i];
 			if (grid[curTile]) continue;
 			size = 0;
 			grid[curTile] = true;
-			dfsQueue.push(curTile);
-			while (dfsQueue.length > 0) {
+			stack[top++] = curTile;
+			while (top > 0) {
 				size++;
-				for (let j = dfsQueue.pop()! * 5; adjTileMap[j] >= 0; j++) {
+				for (let j = stack[--top] * 5; adjTileMap[j] >= 0; j++) {
 					const adj = adjTileMap[j];
 					if (grid[adj]) continue;
 					grid[adj] = true;
-					dfsQueue.push(adj);
+					stack[top++] = adj;
 				}
 			}
 			if (size > maxSize) maxSize = size;
