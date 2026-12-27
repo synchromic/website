@@ -1,4 +1,4 @@
-import { FastGrid, tileId } from "./fastgrid.ts";
+import { FastGrid, rawGrid, tileId } from "./fastgrid.ts";
 import { Tile, TilingGrid, type Grid } from "./tiling.svelte.ts";
 
 type Randomizer<T> = (grid: T, seed: [number, number, number, number]) => void;
@@ -12,13 +12,13 @@ export interface RandomizerConfig {
 
 export type RandomizerSettings =
 	| {
-			kind: "fixed";
-			count: number;
-	  }
+		kind: "fixed";
+		count: number;
+	}
 	| {
-			kind: "random";
-			p: number;
-	  };
+		kind: "random";
+		p: number;
+	};
 
 // from https://stackoverflow.com/questions/521295/seeding-the-random-number-generator-in-javascript
 function sfc32(a: number, b: number, c: number, d: number) {
@@ -76,22 +76,22 @@ function precompute<T>(
 				// good luck following this
 				const tile = Tile.compute(config.rows, config.columns, r, c, false);
 				if (tile === null) continue;
-				const tileId = (tile.r << 8) + tile.c;
-				if (seenTiles.has(tileId)) continue;
-				seenTiles.add(tileId);
+				const id = tileId(tile);
+				if (seenTiles.has(id)) continue;
+				seenTiles.add(id);
 				const symmetric = tile.symmetric(config.rows, config.columns);
 				// we don't want to randomize this tile if we need to fix it for parity
 				if (!(symmetric !== null && settings.kind === "fixed" && tile.equalTo(symmetric))) {
 					randomizedTiles.push(mapper(tile));
 				}
 				if (symmetric === null) continue;
-				const symmetricId = (symmetric.r << 8) + symmetric.c;
+				const symmetricId = tileId(symmetric);
 				seenTiles.add(symmetricId);
 				if (tile.equalTo(symmetric)) {
 					if (centerTile !== null) throw new Error("multiple center tiles found");
 					centerTile = mapper(tile);
 				} else {
-					symmetricMap.set(tileId, mapper(symmetric));
+					symmetricMap.set(id, mapper(symmetric));
 				}
 			}
 		}
@@ -168,7 +168,8 @@ export function makeFastRandomizer(
 		};
 	}
 
-	const flatSymmetricMap = new Array(config.rows << 8).map((x) => symmetricMap.get(x) ?? -1);
+	const flatSymmetricMap = rawGrid(config.rows).map((_, i) => symmetricMap.get(i) ?? -1);
+	console.log(flatSymmetricMap);
 	const initialLeftToPick = Math.floor(settings.count / 2);
 	const centerTileValue = settings.count % 2 === 1;
 	return (grid, seed) => {
