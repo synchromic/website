@@ -93,14 +93,14 @@ export function makeLECCalculator(
 	if (rows >= 256) throw new Error("Precomputer requires small row count");
 	let tileId = (tile: Tile) => (tile.r << 8) + tile.c;
 	const searchedTiles: number[] = [];
-	const adjTileMap = new Map<number, number[]>();
+	const adjTileMap: number[][] = [...new Array(rows << 8)].map(_ => []);
 	const rowLimit = symmetric ? rows / 2 : rows;
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < columns; c++) {
 			let tile = tempTiling.tile(r, c, false);
 			if (tile === null) continue;
 			if (r < rowLimit) searchedTiles.push(tileId(tile));
-			adjTileMap.set(tileId(tile), tempTiling.adjacentTiles(tile).map(tileId));
+			adjTileMap[tileId(tile)] = tempTiling.adjacentTiles(tile).map(tileId);
 		}
 	}
 
@@ -117,7 +117,7 @@ export function makeLECCalculator(
 			while (dfsQueue.length > 0) {
 				let tileId = dfsQueue.pop()!;
 				size++;
-				const adjTiles = adjTileMap.get(tileId)!;
+				const adjTiles = adjTileMap[tileId];
 				for (let j = 0; j < adjTiles.length; j++) {
 					const adj = adjTiles[j];
 					if (grid[adj]) continue;
