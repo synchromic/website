@@ -120,8 +120,8 @@ export function makeSlowRandomizer(
 				for (const tile of randomizedTiles) {
 					const value = rand() < settings.p;
 					grid.set(tile, value);
-					const symmetric = tile.symmetric(config.rows, config.columns);
-					if (symmetric !== null) grid.set(symmetric, value);
+					const symmetric = symmetricMap.get((tile.r << 8) + tile.c)!;
+					grid.set(symmetric, value);
 				}
 			};
 		}
@@ -159,60 +159,28 @@ export function makeFastRandomizer(
 		FasterGrid.tileId(t),
 	);
 
-	if (settings.kind === "random") {
-		if (!config.symmetric) {
-			return (grid, seed) => {
-				let rand = sfc32(...seed);
-				for (const tile of randomizedTiles) {
-					grid.grid[tile] = rand() < settings.p;
-				}
-			};
-		} else {
-			return (grid, seed) => {
-				let rand = sfc32(...seed);
-				for (const tile of randomizedTiles) {
-					const value = rand() < settings.p;
-					grid.grid[tile] = value;
-					const symmetric = symmetricMap.get(tile)!;
-					grid.grid[symmetric] = value;
-				}
-			};
-		}
-	} else {
-		if (!config.symmetric) {
-			const initialLeftToPick = settings.count;
-			return (grid, seed) => {
-				let rand = sfc32(...seed);
-				let leftToPick = initialLeftToPick;
-				for (let i = 0; i < randomizedTiles.length; i++) {
-					const remaining = randomizedTiles.length - i;
-					const picked = rand() < leftToPick / remaining;
-					const tile = randomizedTiles[i];
-					grid.grid[tile] = picked;
-					if (picked) leftToPick--;
-				}
-			};
-		} else {
-			if (centerTile === null && settings.count % 2 === 1) {
-				throw new Error("cannot have odd filled tiles in a symmetric grid without a center tile");
-			}
-			const initialLeftToPick = Math.floor(settings.count / 2);
-			return (grid, seed) => {
-				let rand = sfc32(...seed);
-				let leftToPick = initialLeftToPick;
-				if (centerTile !== null) {
-					grid.grid[centerTile] = settings.count % 2 === 1;
-				}
-				for (let i = 0; i < randomizedTiles.length; i++) {
-					const remaining = randomizedTiles.length - i;
-					const picked = rand() < leftToPick / remaining;
-					const tile = randomizedTiles[i];
-					grid.grid[tile] = picked;
-					const symmetric = symmetricMap.get(tile)!;
-					grid.grid[symmetric] = picked;
-					if (picked) leftToPick--;
-				}
-			};
-		}
+	// can't be assed to maintain this for anything but the fast path
+	if (settings.kind === "random" || !config.symmetric || centerTile === null) {
+		console.warn("Settings changed, using slower randomizer");
+		return makeSlowRandomizer(config, settings);
 	}
+
+	const flatSymmetricMap = new Array(config.rows << 8).map((x) => symmetricMap.get(x) ?? -1);
+	const initialLeftToPick = Math.floor(settings.count / 2);
+	const centerTileValue = settings.count % 2 === 1;
+	return (grid, seed) => {
+		let rand = sfc32(seed[0], seed[1], seed[2], seed[3]);
+		let leftToPick = initialLeftToPick;
+		grid.grid[centerTile] = centerTileValue;
+		for (let i = randomizedTiles.length - 1; i >= 0; i--) {
+			const picked = rand() < leftToPick / (i + 1);
+			const tile = randomizedTiles[i];
+			grid.grid[tile] = picked;
+			grid.grid[flatSymmetricMap[tile]] = picked;
+			if (picked) {
+				leftToPick--;
+				if (leftToPick <= 0) return;
+			}
+		}
+	};
 }
