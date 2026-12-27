@@ -93,14 +93,17 @@ export function makeLECCalculator(
 	if (rows >= 256) throw new Error("Precomputer requires small row count");
 	let tileId = (tile: Tile) => (tile.r << 8) + tile.c;
 	const searchedTiles: number[] = [];
-	const adjTileMap: number[][] = [...new Array(rows << 8)].map(_ => []);
+	const adjTileMap: number[] = [...new Array((rows << 8) * 5)].map(_ => -1);
 	const rowLimit = symmetric ? rows / 2 : rows;
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < columns; c++) {
 			let tile = tempTiling.tile(r, c, false);
 			if (tile === null) continue;
 			if (r < rowLimit) searchedTiles.push(tileId(tile));
-			adjTileMap[tileId(tile)] = tempTiling.adjacentTiles(tile).map(tileId);
+			const adjTiles = tempTiling.adjacentTiles(tile).map(tileId);
+			for (let i = 0; i < adjTiles.length; i++) {
+				adjTileMap[tileId(tile) * 5 + i] = adjTiles[i];
+			}
 		}
 	}
 
@@ -115,11 +118,9 @@ export function makeLECCalculator(
 			grid[curTile] = true;
 			dfsQueue.push(curTile);
 			while (dfsQueue.length > 0) {
-				let tileId = dfsQueue.pop()!;
 				size++;
-				const adjTiles = adjTileMap[tileId];
-				for (let j = 0; j < adjTiles.length; j++) {
-					const adj = adjTiles[j];
+				for (let j = dfsQueue.pop()! * 5; adjTileMap[j] >= 0; j++) {
+					const adj = adjTileMap[j];
 					if (grid[adj]) continue;
 					grid[adj] = true;
 					dfsQueue.push(adj);
