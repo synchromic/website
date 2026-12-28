@@ -3,7 +3,7 @@
 
 	export const metadata: Metadata = {
 		title: "Plane tilings (literally)",
-		date: new Date("2026-12-28T02:37:04.000Z"),
+		date: new Date("2026-12-28T06:43:38.748Z"),
 		description:
 			"When I was sleep deprived on a plane flight, I noticed an interesting roof decoration, and began looking into its mathematics a bit too far.",
 		thumbnail: "blog/plane-tilings/tilings-thumbnail",
