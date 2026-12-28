@@ -1,5 +1,5 @@
-import { FastGrid, rawGrid, tileId } from "./fastgrid.ts";
-import { Tile, TilingGrid, type Grid } from "./tiling.svelte.ts";
+import { FastGrid, tileId } from "./fastgrid.ts";
+import { Tile, type Grid } from "./tiling.svelte.ts";
 
 type Randomizer<T> = (grid: T, seed: [number, number, number, number]) => void;
 
