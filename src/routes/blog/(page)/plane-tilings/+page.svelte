@@ -3,9 +3,9 @@
 
 	export const metadata: Metadata = {
 		title: "Plane tilings (literally)",
-		date: new Date("2026-07-22T20:00:00.000Z"),
+		date: new Date("2026-12-28T02:37:04.000Z"),
 		description:
-			"I noticed some interesting roof decorations while sleep deprived on a plane flight and looked into it a bit too much",
+			"When I was sleep deprived on a plane flight, I noticed an interesting roof decoration, and began looking into its mathematics a bit too far.",
 		thumbnail: "blog/plane-tilings/tilings-thumbnail",
 	};
 </script>
@@ -21,9 +21,9 @@
 </script>
 
 <p>
-	Earlier in the year, I flew on a red-eye from Seattle to New York for an apartment hunting trip.
-	As someone chronically unable to sleep on airplane flights, I spent a lot of time staring up at
-	this pattern on the ceiling of this Airbus A320neo:
+	Several months ago, I flew on a red-eye from Seattle to New York for an apartment hunting trip. As
+	someone chronically unable to sleep on airplane flights, I spent a lot of time staring up at this
+	pattern on the ceiling of this Airbus A320neo:
 </p>
 
 <BlogFigure src="plane-tilings/ceiling" imgClass="portrait" alt="Cool ceiling tiles on my flight" />
@@ -33,9 +33,9 @@
 		href="https://en.wikipedia.org/wiki/Rhombille_tiling"
 	>
 		rhombille tiling
-	</a>. Each ceiling panel has the same pattern on it. This pattern has 44 rows and 15 columns, for
-	a total of 503 {rhombs()}, excluding the three that cross the panel boundary. The pattern is also
-	rotationally symmetric about its center.
+	</a>. Each ceiling panel in the airplane has the same pattern on it. This pattern has 44 rows and
+	15 columns, for a total of 503 {rhombs()}, excluding the three that cross the panel boundary. The
+	pattern is also rotationally symmetric about its center.
 </p>
 
 <p>
@@ -74,7 +74,7 @@
 />
 
 <p>
-	Only 4,097 iterations, or <b> 0.00041% </b>, had a largest empty area of four {rhombs()} or less. This
+	Only 4,097 iterations, or <b>0.00041%</b>, had a largest empty area of four {rhombs()} or less. This
 	is already very strong evidence that this tiling was not randomly generated. Odd largest empty areas
 	are more common because the rotational symmetry doubles empty areas connected to the center tile.
 </p>
@@ -105,9 +105,14 @@
 
 <p>
 	This is incredibly rare! Though I can never prove it for sure, it really does seem like the
-	designers were aiming for a pattern with these properties. Of course, you can make things seem
-	arbitrarily rare if you use specific enough properties<Footnote name="specific">
+	designers were aiming for these properties. Of course, you can make things seem arbitrarily rare
+	if you use specific enough properties<Footnote name="specific">
 		"Wow, this pattern also has four fish and a squiggle in the center!"
 	</Footnote>, but I think snowflakes and connected areas are natural enough features to be
 	interesting.
+</p>
+
+<p>
+	That's pretty much all I wanted to say. Play around with the tiling editor, I spent way too much
+	time on it.
 </p>
