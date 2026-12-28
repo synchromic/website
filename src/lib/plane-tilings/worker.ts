@@ -4,11 +4,7 @@ import { makeFastRandomizer, seedgen, type RandomizerSettings } from "./randomiz
 import { getCode } from "./tiling.svelte";
 
 interface SimulationTracker {
-	completed: number;
 	cancelled: false | "reset" | "cancelled";
-	// typescript doesn't like just using number here
-	progressHandle?: ReturnType<typeof setInterval>;
-	startTime: number | null;
 }
 
 export interface SimulationMessageResult {
@@ -40,7 +36,8 @@ async function runSimulation(
 		counts: new Map(),
 		examples: new Map(),
 	};
-	tracker.completed = 0;
+	let completed = 0;
+	let startTime: number;
 	// in order for the progress bar interval to work, we need to yield to the scheduler sometimes
 	// MessageChannel is a better way to do this than setTimeout
 	// scheduler.yield looks nice but isn't supported on safari yet
@@ -63,20 +60,29 @@ async function runSimulation(
 					randomizer(grid, seed);
 					result.examples.set(ind, getCode(settings.rows, settings.columns, new FastGrid(grid)));
 				}
-				tracker.completed++;
-				if (tracker.cancelled || tracker.completed >= settings.count) {
-					result.total = tracker.completed;
+				completed++;
+				if (tracker.cancelled || completed >= settings.count) {
+					result.total = completed;
 					res(result);
 					return;
-				} else if (new Date().getTime() - lastUpdate >= 50) {
-					lastUpdate = new Date().getTime();
+				}
+				const curTime = new Date().getTime();
+				if (curTime - lastUpdate >= 50) {
+					lastUpdate = curTime;
+					let speed = (completed / (curTime - startTime)) * 1000;
+					postMessage({
+						kind: "progress",
+						completed,
+						total: settings.count,
+						speed,
+					});
 					channel.port2.postMessage("");
 					break;
 				}
 			}
 		};
 		channel.port1.onmessage = runBatch;
-		tracker.startTime = new Date().getTime();
+		startTime = new Date().getTime();
 		runBatch();
 	});
 }
@@ -113,7 +119,6 @@ let currentSimulation: SimulationTracker | null = null;
 function cancelSimulation(reset: boolean) {
 	if (currentSimulation !== null) {
 		currentSimulation.cancelled = reset ? "reset" : "cancelled";
-		clearInterval(currentSimulation.progressHandle);
 	}
 }
 
@@ -122,25 +127,11 @@ onmessage = async (event: MessageEvent<SimulationMessage>) => {
 		cancelSimulation(false);
 	} else if (event.data.kind === "settings") {
 		cancelSimulation(true);
-		const tracker: SimulationTracker = { completed: 0, cancelled: false, startTime: null };
-		tracker.progressHandle = setInterval(() => {
-			let speed;
-			if (tracker.startTime !== null) {
-				const curTime = new Date().getTime();
-				speed = (tracker.completed / (curTime - tracker.startTime)) * 1000;
-			}
-			postMessage({
-				kind: "progress",
-				completed: tracker.completed,
-				total: (event.data as SimulationMessageSettings).count,
-				speed,
-			});
-		}, 20);
+		const tracker: SimulationTracker = { cancelled: false };
 		currentSimulation = tracker;
 		let result = await runSimulation(event.data, tracker);
 		if (!tracker.cancelled || tracker.cancelled === "cancelled") {
 			if (!tracker.cancelled) {
-				clearInterval(tracker.progressHandle);
 				currentSimulation = null;
 			}
 			postMessage({
