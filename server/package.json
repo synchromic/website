@@ -4,7 +4,7 @@
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"start": "node src/app.ts"
+		"start": "node --env-file=../.env src/app.ts"
 	},
 	"keywords": [],
 	"author": "",
