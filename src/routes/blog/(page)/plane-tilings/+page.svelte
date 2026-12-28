@@ -74,9 +74,9 @@
 />
 
 <p>
-	Only 4,097 iterations, or <b>0.00041%</b>, had a largest empty area of four {rhombs()} or less. This
-	is already very strong evidence that this tiling was not randomly generated. Odd largest empty areas
-	are more common because the rotational symmetry doubles empty areas connected to the center tile.
+	Only 4,097 iterations, or <b>0.00041%</b>, had a largest empty area (LEA) of four {rhombs()} or less.
+	This is already very strong evidence that this tiling was not randomly generated. Odd LEAs are more
+	common because the rotational symmetry doubles empty areas connected to the center tile.
 </p>
 
 <BlogFigure
@@ -98,8 +98,8 @@
 />
 
 <p>
-	And here are the combined results. 191 of the billion iterations ended up with no snowflakes and a
-	largest empty area of four. This gives us an overall probability of
+	And here are the combined results. 191 of the billion iterations ended up with no snowflakes and 4
+	LEA. This gives us an overall probability of
 	<b>0.000019%</b>, or 1 in 5.2 million, of randomly generating a pattern with these parameters.
 </p>
 
@@ -114,5 +114,14 @@
 
 <p>
 	That's pretty much all I wanted to say. Play around with the tiling editor, I spent way too much
-	time on it.
+	time on it. Try clicking "Load sample results" and checking out the tiling with 104 LEA, or either
+	of the two tilings with 3 LEA, or a (0 snowflakes, 4 LEA) tiling, or whatever. Or run a simulation
+	yourself with your own parameters. Or make some art out of the {rhombs()}!
 </p>
+
+<BlogFigure
+	src="plane-tilings/cat"
+	imgClass="landscape-small"
+	alt="Cat made out of {rhombs()}"
+	caption="Cat!"
+/>

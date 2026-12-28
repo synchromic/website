@@ -3,6 +3,7 @@
 	import type { PlaneTiling } from "./tiling.svelte";
 	import TilingSimulationResults from "./TilingSimulationResults.svelte";
 	import type { SimulationMessage, SimulationMessageResult } from "./worker";
+	import sampleResults from "#lib/assets/blog/plane-tilings/billion-results.json";
 
 	interface SimulatorProps {
 		tiling: PlaneTiling;
@@ -44,6 +45,17 @@
 			kind: "cancel",
 		});
 	}
+
+	function loadSample() {
+		let loadMap = <T,>(obj: { [key: string]: T }) =>
+			new Map(Object.entries(obj).map(([k, v]) => [parseInt(k), v]));
+		message = {
+			kind: "result",
+			total: 1_000_000_000,
+			counts: loadMap(sampleResults.counts),
+			examples: loadMap(sampleResults.examples),
+		};
+	}
 </script>
 
 <h3>Simulator</h3>
@@ -58,6 +70,7 @@
 <p>
 	<button onclick={() => runSimulation(countInput)}>Run simulation</button>
 	<button onclick={() => cancelSimulation()}>Cancel simulation</button>
+	<button onclick={() => loadSample()}>Load sample results</button>
 </p>
 
 {#if message?.kind === "progress"}
