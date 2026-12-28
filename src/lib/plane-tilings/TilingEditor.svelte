@@ -15,7 +15,7 @@
 	let symmetricInput = $state(true);
 	let canBeSymmetric = $derived(tiling.canBeSymmetric());
 	let symmetric = $derived(symmetricInput && canBeSymmetric);
-	let hideOutlines = $state(false);
+	let hideOutlines = $state(true);
 	let scrolling = $state(false);
 	let tileCounts = $derived(tiling.countTiles());
 
@@ -149,7 +149,8 @@
 			{tileHighlighted}
 		/>
 	</div>
-	<div class="right">
+	<!-- use an <aside> to avoid reader mode showing it -->
+	<aside class="right" aria-label="Interactive tiling editor sidebar">
 		<h2>Tiling Editor</h2>
 		<noscript>
 			<p style="color: red">
@@ -241,7 +242,7 @@
 		{:else}
 			<p>Could not load simulation as Web Workers are not available</p>
 		{/if}
-	</div>
+	</aside>
 </div>
 
 <style>
