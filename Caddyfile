@@ -14,4 +14,10 @@ www.synchromic.ca {
 
 preview.synchromic.ca {
   reverse_proxy localhost:3001
+
+  handle_errors 502 503 {
+    root * /srv/preview/maintenance
+    rewrite * /index.html
+    file_server
+  }
 }
