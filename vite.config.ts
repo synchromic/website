@@ -4,12 +4,15 @@ import { defineConfig, loadEnv } from "vite";
 import path from "path";
 
 export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, process.cwd());
+	const env = loadEnv(mode, process.cwd(), "");
 
 	// bugfix: svelte uses "http://svelte-prerender" as the origin when prerendering
 	// which is useless when trying to use the page url in meta tags
 	// so we can change that using the paths.origin config
-	const origin = env.ORIGIN ?? "https://synchromic.ca";
+	const origin = env.ORIGIN;
+	if (!origin) {
+		throw new Error("ORIGIN not in .env");
+	}
 	console.log(origin);
 
 	return {
