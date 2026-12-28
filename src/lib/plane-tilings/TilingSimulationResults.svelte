@@ -148,6 +148,7 @@
 	.scrolling-table {
 		max-width: 100%;
 		overflow-x: auto;
+		contain: inline-size;
 	}
 
 	th,
