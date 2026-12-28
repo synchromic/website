@@ -10,7 +10,7 @@ import path from "path";
 
 // never mind that doesn't work because cloudflare doesn't supply it with my actual domain
 // hence i will just hardcode my domain and hope nothing goes wrong
-const origin = "https://synchromic.ca";
+const origin = process.env.ORIGIN ?? "https://synchromic.ca";
 
 export default defineConfig({
 	resolve: {
