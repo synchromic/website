@@ -18,6 +18,7 @@
 	const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 	worker.addEventListener("message", (event) => {
 		message = event.data;
+		if (event.data.kind === "result") console.log(event.data);
 	});
 
 	// for type safety, do not use worker.postMessage itself
