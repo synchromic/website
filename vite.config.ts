@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
 	// bugfix: svelte uses "http://svelte-prerender" as the origin when prerendering
 	// which is useless when trying to use the page url in meta tags
 	// so we can change that using the paths.origin config
-	const origin = env.VITE_ORIGIN ?? "https://synchromic.ca";
+	const origin = env.ORIGIN ?? "https://synchromic.ca";
 	console.log(origin);
 
 	return {
