@@ -46,17 +46,17 @@
 
 	function onfocus(tile: Tile) {
 		focusedCell = { r: tile.r, c: tile.c };
-		onhoverstart?.(tile);
+		onhoverstart(tile);
 	}
 
 	function onblur() {
 		focusedCell = null;
-		onhoverend?.();
+		onhoverend();
 	}
 
 	function onkeydown(tile: Tile, event: KeyboardEvent) {
 		if (event.key === "Enter") {
-			onclick?.(tile);
+			onclick(tile);
 			return;
 		}
 		if (!event.key.startsWith("Arrow")) return;

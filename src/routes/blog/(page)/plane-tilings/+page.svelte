@@ -13,7 +13,11 @@
 <script lang="ts">
 	import BlogFigure from "#lib/components/BlogFigure.svelte";
 	import Footnote from "#lib/components/footnote/Footnote.svelte";
+	import { PlaneTiling } from "#lib/plane-tilings/tiling.svelte.ts";
+	import TilingControls from "#lib/plane-tilings/TilingControls.svelte";
 	import TilingEditor from "#lib/plane-tilings/TilingEditor.svelte";
+
+	let catTiling = new PlaneTiling(10, 8, "goSjEw4PQAE=");
 
 	function rhombs() {
 		return Math.random() < 0.5 ? "rhombi" : "rhombuses";
@@ -119,9 +123,9 @@
 	yourself with your own parameters. Or make some art out of the {rhombs()}!
 </p>
 
-<BlogFigure
-	src="plane-tilings/cat"
-	imgClass="landscape-small"
-	alt="Cat made out of {rhombs()}"
-	caption="Cat!"
-/>
+<figure>
+	<div class="landscape-small">
+		<TilingControls tiling={catTiling} hideOutlines={true} scrolling={false} symmetric={false} />
+	</div>
+	<figcaption>Cat!</figcaption>
+</figure>
