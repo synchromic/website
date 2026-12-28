@@ -5,4 +5,8 @@ import { handler } from "../../build/handler.js";
 const app = express();
 
 app.use(handler);
-app.listen(process.env.PORT);
+
+const port = process.env.PORT!;
+app.listen(port, () => {
+	console.log(`Listening on port ${port}`);
+});

@@ -1,35 +1,36 @@
 import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import path from "path";
 
-// bugfix: svelte uses "http://svelte-prerender" as the origin when prerendering
-// which is useless when trying to use the page url in meta tags
-// so we can change that using the cloudflare env variable and the prerender.origin config
-// const origin = process.env.CF_PAGES_URL ?? "http://localhost:4173";
+export default defineConfig(({ mode }) => {
+	const env = loadEnv(mode, process.cwd());
 
-// never mind that doesn't work because cloudflare doesn't supply it with my actual domain
-// hence i will just hardcode my domain and hope nothing goes wrong
-const origin = process.env.ORIGIN ?? "https://synchromic.ca";
+	// bugfix: svelte uses "http://svelte-prerender" as the origin when prerendering
+	// which is useless when trying to use the page url in meta tags
+	// so we can change that using the paths.origin config
+	const origin = env.VITE_ORIGIN ?? "https://synchromic.ca";
+	console.log(origin);
 
-export default defineConfig({
-	resolve: {
-		alias: {
-			$lib: path.join(import.meta.dirname, "./src/lib"),
-			$routes: path.join(import.meta.dirname, "./src/routes"),
+	return {
+		resolve: {
+			alias: {
+				$lib: path.join(import.meta.dirname, "./src/lib"),
+				$routes: path.join(import.meta.dirname, "./src/routes"),
+			},
 		},
-	},
-	plugins: [
-		sveltekit({
-			compilerOptions: {
-				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
-			},
-			adapter: adapter(),
-			paths: {
-				origin,
-			},
-		}),
-	],
+		plugins: [
+			sveltekit({
+				compilerOptions: {
+					// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+					runes: ({ filename }) =>
+						filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
+				},
+				adapter: adapter(),
+				paths: {
+					origin,
+				},
+			}),
+		],
+	};
 });
