@@ -90,9 +90,9 @@ function precompute<T>(
 				if (tile.equalTo(symmetric)) {
 					if (centerTile !== null) throw new Error("multiple center tiles found");
 					centerTile = mapper(tile);
-				} else {
-					symmetricMap.set(id, mapper(symmetric));
 				}
+				// set this even for center tile
+				symmetricMap.set(id, mapper(symmetric));
 			}
 		}
 	}

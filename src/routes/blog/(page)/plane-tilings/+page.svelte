@@ -67,8 +67,8 @@
 <p>
 	On each iteration, the simulator generates a uniformly random symmetric tiling with exactly 312
 	filled {rhombs()}, same as the airplane's tiling, then computes its snowflake count and largest
-	empty area. I optimized the simulator to compute around 180,000 tilings per second, and ran it for
-	a billion iterations. Here are the results:
+	empty area. I optimized the simulator to compute around 180,000 tilings per second on my laptop,
+	and ran it for a billion iterations. Here are the results:
 </p>
 
 <BlogFigure
